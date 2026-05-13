@@ -1,0 +1,3 @@
+module.exports=[75868,(a,b,c)=>{let{createClientModuleProxy:d}=a.r(51883);a.n(d("[project]/.openclaw/workspace/tmp/share/glammbox-core-v7-eval/node_modules/next/dist/client/components/builtin/global-error.js <module evaluation>"))},64625,(a,b,c)=>{let{createClientModuleProxy:d}=a.r(51883);a.n(d("[project]/.openclaw/workspace/tmp/share/glammbox-core-v7-eval/node_modules/next/dist/client/components/builtin/global-error.js"))},20688,a=>{"use strict";a.i(75868);var b=a.i(64625);a.n(b)},74285,a=>{a.n(a.i(20688))}];
+
+//# sourceMappingURL=0sz5_next_dist_client_components_builtin_global-error_0.0qt6e.js.map

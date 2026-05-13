@@ -1,0 +1,12 @@
+var R=require("../../chunks/ssr/[turbopack]_runtime.js")("server/app/_not-found/page.js")
+R.c("server/chunks/ssr/[root-of-the-server]__0q~q9eb._.js")
+R.c("server/chunks/ssr/0sz5_next_dist_esm_build_templates_app-page_043l~uw.js")
+R.c("server/chunks/ssr/[root-of-the-server]__0~2ic_-._.js")
+R.c("server/chunks/ssr/[root-of-the-server]__0n7kj_.._.js")
+R.c("server/chunks/ssr/_openclaw_workspace_tmp_share_glammbox-core-v7-eval_app_layout_tsx_0abont7._.js")
+R.c("server/chunks/ssr/0sz5_next_dist_client_components_0x2~oj3._.js")
+R.c("server/chunks/ssr/0sz5_next_dist_client_components_builtin_forbidden_0scw37b.js")
+R.c("server/chunks/ssr/0sz5_next_dist_client_components_builtin_unauthorized_0sq-wah.js")
+R.c("server/chunks/ssr/02wx_glammbox-core-v7-eval__next-internal_server_app__not-found_page_actions_08ua-06.js")
+R.m(96458)
+module.exports=R.m(96458).exports

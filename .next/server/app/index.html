@@ -1,0 +1,903 @@
+<!DOCTYPE html><html lang="en"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="preload" as="script" fetchPriority="low" href="/_next/static/chunks/0y8479y7usk2g.js"/><script src="/_next/static/chunks/129perx_l.zoi.js" async=""></script><script src="/_next/static/chunks/0...9.a-jg3n1.js" async=""></script><script src="/_next/static/chunks/turbopack-119g1-kiqbf8t.js" async=""></script><script src="/_next/static/chunks/0eo53vsr6vl5l.js" async=""></script><title>GLAMMBOX Core v7 Evaluation Spec</title><script src="/_next/static/chunks/03~yq9q893hmn.js" noModule=""></script></head><body><div hidden=""><!--$--><!--/$--></div><main style="font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;background:#07090d;color:#e8edf2;min-height:100vh;padding:32px"><h1 style="font-size:22px;margin-bottom:12px">GLAMMBOX Core v7 — corrected evaluation spec</h1><p><a href="/glammbox-corev7.md" style="color:#8fd3ff">Raw markdown link</a></p><pre style="white-space:pre-wrap;font-size:13px;line-height:1.55"># GLAMMBOX CORE v7 — AI-to-AI Tech Spec
+
+**Type:** dense machine-loadable. No narrative. No marketing voice. Every claim cites a file path, invariant ID, or live verification command.
+**Version:** 7.0 · **Date:** 2026-05-12 · **Author:** Claude Opus 4.7 (1M context)
+**Companion:** `ref/glammbox-corev5.md` (human-readable v5), `ref/glammbox-corev6.md` (prior AI-to-AI v6 — superseded).
+**Authority:** when v7 disagrees with v6, v7 wins. When either disagrees with `tmp/verified-facts.json`, that wins. When verified-facts disagrees with live runtime, run `scripts/integrity/audit.py --gate` to reconcile.
+**Loader contract:** read once, cache. Section IDs stable: `[L0]..[L9] + [APPENDIX-A..G]`.
+**Eval contract:** sections include `eval_probe` blocks — concrete commands a peer model can run to verify each claim. Hallucination detection via INV-55.
+
+---
+
+## [SPEC_META]
+
+```yaml
+spec_meta:
+  classification: &quot;private_operator_spec&quot;
+  external_sharing: &quot;prohibited_without_redaction&quot;
+  generator: &quot;manual (Claude Opus 4.7, after exhaustive flaw audit)&quot;
+  generated_at: &quot;2026-05-12T23:50:00-04:00&quot;
+  openclaw_version: &quot;2026.5.7&quot;
+  workspace_root: &quot;/home/austi/.openclaw/workspace&quot;
+  config_root: &quot;/home/austi/.openclaw&quot;
+  intended_consumers:
+    - &quot;anthropic/claude-opus-4-7&quot;
+    - &quot;anthropic/claude-sonnet-4-6&quot;
+    - &quot;openai-codex/gpt-5.5&quot;
+    - &quot;xai/grok-4.3&quot;
+    - &quot;google/gemini-3.1-pro-preview&quot;
+  truth_hierarchy_on_disagreement:
+    1: &quot;tmp/verified-facts.json (runtime cache; updated by audit.py)&quot;
+    2: &quot;~/.openclaw/openclaw.json (live gateway config)&quot;
+    3: &quot;engine/model-routing.json (chain routing)&quot;
+    4: &quot;engine/dna/compact/main-compact.md (Director iron rules + anti-hall contract)&quot;
+    5: &quot;this file (ref/glammbox-corev7.md)&quot;
+  ai_to_ai_protocol_version: &quot;7.0&quot;
+  prior_versions: [&quot;v5 (2026-04-15)&quot;, &quot;v6 (2026-05-04)&quot;]
+  prior_spec_sha:
+    # FIX-8 (codex review 2026-05-13): pin v6 hash so tamper-detection is possible.
+    v6_sha256: &quot;e82fe16d8695813f6a93bdd6287760d5e70b08b179d9fe9c969e60c2ba82240d&quot;
+    v6_file: &quot;ref/glammbox-corev6.md&quot;
+  changelog_from_v6:
+    structural:
+      - &quot;namespace collision fixed (brain layers now layer_1..layer_7, not L0..L9 collision)&quot;
+      - &quot;stage count contradiction cleared (0.5 + 1-7, deploy is stage 7)&quot;
+      - &quot;iron rules in DNA — 4 numbered + inline glosses in L7&quot;
+      - &quot;spec_meta block at top with truth_hierarchy + intended_consumers&quot;
+      - &quot;qdrant counts backed by eval_probes (no snapshot footgun)&quot;
+      - &quot;voice stack updated to xAI Grok Voice (was stale VibeVoice in v6)&quot;
+    new_capabilities:
+      - &quot;eval_probe blocks per section (peer-model self-verification)&quot;
+      - &quot;[L9] VERIFICATION RUN (10-command self-test for fresh model loaders)&quot;
+      - &quot;[APPENDIX-G] CROSS-MODEL EVAL HOOKS (confabulation red-flags taught at the spec level)&quot;
+      - &quot;MEMORY split (stable prefix / live tail) reflected in [L3] layer_5&quot;
+      - &quot;domain-loader regex + typo normalization in [L3] layer_4&quot;
+      - &quot;anti-hallucination contract enforcement in [L7]&quot;
+      - &quot;post-2026-05-12 flaw audit fixes (FL1-FL10) tabulated in [APPENDIX-D]&quot;
+```
+
+---
+
+## [L0] IDENTITY + HARDWARE + STACK
+
+```yaml
+operator:
+  name: Pat
+  age: 53
+  locale: Quebec (Drummondville)
+  language: English with agents · French with wife Stéphanie · bilingual FR+EN on client sites (Quebec law)
+  channel_primary: telegram (chat_id 8556820363)
+  channel_voice: xAI Grok Voice realtime (voice_id=leo) — on-demand only
+  bot: &quot;@Elon_a_drum_bot&quot;
+
+hardware:
+  os: &quot;WSL2 Ubuntu on Linux 6.6.114.1-microsoft-standard-WSL2 x64&quot;
+  node_runtime: &quot;node 22.22.1&quot;
+  gpu: &quot;NVIDIA RTX 3080 (10 GB VRAM)&quot;
+  storage_local: &quot;~/.openclaw (config) + ~/.openclaw/workspace (knowledge)&quot;
+  storage_planned: &quot;2 TB SSD (incoming, per Pat memory project_ops_intel)&quot;
+
+stack:
+  runtime: &quot;OpenClaw 2026.5.7&quot;
+  gateway:
+    bind: &quot;ws://127.0.0.1:18789 (loopback only)&quot;
+    pid: 1103876
+    service: &quot;systemd --user openclaw-gateway&quot;
+    health_probe: &quot;openclaw status (Gateway service line)&quot;
+  brain:
+    qdrant: &quot;http://localhost:6333 (4 collections: knowledge=93k, code=10k, memory=4.6k, hall-of-fame=15)&quot;
+    neo4j: &quot;http://localhost:7474 (entity-relationship graph)&quot;
+    ollama: &quot;local (mistral-nemo:12b, gemma3:4b, nomic-embed-text)&quot;
+  build:
+    framework: &quot;Next.js 16 + Tailwind v4 + Shadcn/UI&quot;
+    motion: &quot;GSAP + Lenis (smooth scroll) + ScrollTrigger&quot;
+    deploy: &quot;Vercel (scope blade-claw)&quot;
+    npm_only: true
+  voice:
+    tts: &quot;xAI Grok Voice realtime (voice_id=leo) via local proxy on :8766&quot;
+    proxy_file: &quot;scripts/voice/chatterbox-server.py (legacy filename; routes to xAI)&quot;
+    stt: &quot;Whisper large-v3-turbo (via OpenClaw Telegram plugin)&quot;
+    auto_fire: false  # voice on demand only
+  # FIX-7 (codex review 2026-05-13): system-wide badge constant. Any agent
+  # emitting a Telegram message uses the family badge of the live chair.
+  badge_emoji_by_provider:
+    anthropic:    &quot;🧠&quot;
+    xai:          &quot;🔥&quot;
+    openai:       &quot;✨&quot;
+    openai-codex: &quot;✨&quot;
+    google:       &quot;🍌&quot;
+    ollama:       &quot;🦙&quot;
+  badge_rule: &quot;First char of every reply = live chair badge. ONE per reply. ☯️ (Pat) and 👑 (Opus) are NOT chair badges.&quot;
+
+eval_probe:
+  - &quot;openclaw status   # confirms version, gateway pid, agents count&quot;
+  - &quot;curl http://localhost:6333/collections   # confirms Qdrant green&quot;
+  - &quot;curl http://localhost:7474   # confirms Neo4j responsive&quot;
+  - &quot;ls -la /home/austi/.openclaw/openclaw.json   # confirms config exists&quot;
+```
+
+---
+
+## [L1] AGENT REGISTRY (10 agents · post-J8 trim 2026-05-12)
+
+```yaml
+agents:
+  - id: main
+    role: &quot;Director / Jarvis chair / orchestrator&quot;
+    primary_model: &quot;openai-codex/gpt-5.5 (via Codex OAuth, $0 incremental)&quot;
+    fallbacks: [openai/gpt-5.5, anthropic/claude-sonnet-4-6, anthropic/claude-opus-4-7, xai/grok-4.3, xai/grok-4.20-0309-non-reasoning]
+    exec_security: full
+    chair: &quot;tier-1 only (Sonnet 4.6 / Grok 4.20 / Opus 4.7 / GPT 5.5)&quot;
+    # FIX-7 (codex review 2026-05-13): badge_emoji is a SYSTEM-wide constant, not
+    # per-agent. Promoted to [L0].stack.badge_emoji_by_provider.
+
+  - id: intel
+    role: &quot;chain stage 1 · research · X/social/competitor scanning&quot;
+    primary_model: &quot;xai/grok-4.3&quot;
+    fallbacks: [openai/gpt-5.5, google/gemini-3.1-pro-preview, anthropic/claude-sonnet-4-6, xai/grok-4.20-0309-non-reasoning]
+    exec_security: deny
+
+  - id: content
+    role: &quot;chain stage 2 · bilingual FR/EN copywriting&quot;
+    primary_model: &quot;openai/gpt-5.5&quot;
+    fallbacks: [google/gemini-3.1-pro-preview, xai/grok-4.20-0309-non-reasoning, anthropic/claude-sonnet-4-6]
+    exec_security: deny
+
+  - id: media
+    role: &quot;chain stage 3 · image prompts + image_generate&quot;
+    primary_model: &quot;openai/gpt-5.5&quot;
+    fallbacks: [anthropic/claude-sonnet-4-6, xai/grok-4.3]
+    exec_security: deny
+    image_chain:
+      primary: &quot;google/gemini-3.1-flash-image-preview (Nano Banana 2 · stable since 2026-05-12 flip)&quot;
+      fallback_1: &quot;google/gemini-3-pro-image-preview (Nano Banana Pro · capacity-constrained Preview tier)&quot;
+      fallback_2: &quot;xai/grok-imagine-image-pro&quot;
+
+  - id: vision-architect
+    role: &quot;chain stage 4 · design + page.tsx + globals.css + useAnimations.ts&quot;
+    primary_model: &quot;anthropic/claude-sonnet-4-6&quot;
+    fallbacks: [openai/gpt-5.5, anthropic/claude-opus-4-7, xai/grok-4.3, google/gemini-3.1-pro-preview]
+    exec_security: deny
+
+  - id: code-surgeon
+    role: &quot;chain stage 5 · TypeScript syntax fixes only (never redesign)&quot;
+    primary_model: &quot;openai/gpt-5.5&quot;
+    fallbacks: [anthropic/claude-opus-4-7, anthropic/claude-sonnet-4-6, xai/grok-4.3]
+    exec_security: full   # needs tsc/npm build
+
+  - id: validator
+    role: &quot;chain stage 6 · code QA + visual scoring (codex visual)&quot;
+    primary_model: &quot;openai/gpt-5.5&quot;
+    fallbacks: [anthropic/claude-sonnet-4-6, google/gemini-3.1-pro-preview, xai/grok-4.3, anthropic/claude-opus-4-7]
+    exec_security: deny
+    threshold: &quot;&gt;= 7.0/10 PASS · &lt; 7.0 FAIL&quot;
+
+  - id: design-reviser
+    role: &quot;fix-iter visual reviser (post-validator, before re-evaluation)&quot;
+    primary_model: &quot;anthropic/claude-opus-4-7&quot;
+    fallbacks: [anthropic/claude-sonnet-4-6, openai/gpt-5.5, xai/grok-4.3]
+    dispatch: &quot;claude_max OAuth shim (NOT openclaw agent CLI) — Studio chain calls _call_design_agent → _call_claude_max&quot;
+    visual_fed: true
+    images_attached: 6  # desktop full + mobile full + 4 desktop scroll frames
+
+  - id: mechanic
+    role: &quot;system maintenance · crons · file ops&quot;
+    primary_model: &quot;xai/grok-4.20-0309-non-reasoning&quot;
+    fallbacks: [openai/gpt-5.5, anthropic/claude-sonnet-4-6]
+    exec_security: &quot;safe-bins (allowlist of bash, python3, curl, grep, find, ls, cat, head, tail, wc, awk, sed, chmod, mkdir, mv, cp, rm, git, systemctl, journalctl, docker, ollama, jq)&quot;
+
+  - id: ollama
+    role: &quot;offline-survival fallback (sandboxed)&quot;
+    primary_model: &quot;ollama/mistral-nemo:12b&quot;
+    fallbacks: [xai/grok-4.20-0309-non-reasoning, anthropic/claude-sonnet-4-6]
+    sandbox: { mode: &quot;all&quot; }   # S2 fix 2026-05-12: small model can&#x27;t escape
+    tools: [read, message]      # no web, no mutate, no spawn
+
+parked_agents:
+  - id: optimizer
+    parked_at: &quot;2026-05-12 (J8 trim)&quot;
+    replacement: &quot;validator covers SEO/perf/a11y&quot;
+  - id: grok
+    parked_at: &quot;2026-05-12&quot;
+    replacement: &quot;intel (which uses xai/grok-4.3)&quot;
+  - id: gemini
+    parked_at: &quot;2026-05-12&quot;
+    replacement: &quot;_call_gemini_visual() in scripts/studio/studio_run.py directly&quot;
+  - id: opus
+    parked_at: &quot;2026-05-12&quot;
+    replacement: &quot;claude_max OAuth shim (scripts/specialists/claude_max.py)&quot;
+
+eval_probe:
+  - &quot;openclaw status   # &#x27;Agents: 10&#x27; line&quot;
+  - &quot;python3 -c \&quot;import json; d=json.load(open(&#x27;/home/austi/.openclaw/openclaw.json&#x27;)); print(len(d[&#x27;agents&#x27;][&#x27;list&#x27;]))\&quot;  # returns 10&quot;
+```
+
+---
+
+## [L2] CHAIN (Studio · `scripts/studio/studio_run.py`)
+
+```yaml
+chain:
+  version: &quot;v2.3.0 with preflight SHA gate&quot;
+  entry_point: &quot;python3 scripts/studio/studio_run.py run &lt;slug&gt; --force&quot;
+  stages:
+    # FIX-1 (codex review 2026-05-13): stage 0.5 was orphaned in v7 — listed as
+    # &quot;preflight-architect&quot; but no such agent in registry. It&#x27;s a SCRIPT, not
+    # an agent. Studio runs it before stage 1; output loaded by _load_architect_contract.
+    &quot;0.5&quot;: &quot;preflight-architect SCRIPT (scripts/chain/preflight-architect.py · writes tmp/preflight-architect-&lt;slug&gt;-*.md · sets required_patterns + forbidden_patterns + pat_preview_required for the rest of the chain). NOT an agent.&quot;
+    1:     &quot;intel agent (Grok 4.3 primary + Perplexity in parallel)&quot;
+    2:     &quot;content agent (GPT-5.5 bilingual FR/EN copy)&quot;
+    3:     &quot;media agent → openclaw capability image generate (Nano Banana 2 primary, fallback chain in _call_image_generate)&quot;
+    4:     &quot;vision-architect agent (Sonnet 4.6 design + code generation)&quot;
+    5:     &quot;code-surgeon agent (GPT-5.5 TypeScript-only fixes)&quot;
+    6:     &quot;validator agent + _call_codex_visual (6-image multimodal critique)&quot;
+    7:     &quot;deploy SCRIPT (scripts/deploy.sh via Vercel)&quot;
+
+  event_verbs:
+    stage-artifact-ok: &quot;artifact exists at stage 1-5 (NOT a quality claim)&quot;
+    stage-quality-ok:  &quot;validator score &gt;= 7.0 (only stage 6)&quot;
+    stage-pass:        &quot;DEPRECATED — was conflating artifact existence with quality&quot;
+    deploy-blocked:    &quot;validator &lt; 7.0 OR Pat-eye preview rejected&quot;
+    chain-complete:    &quot;stage 7 deploy receipt received&quot;
+
+  fix_loop:
+    default_max_iters: 3   # bumped from 1 on 2026-05-11 after visual-fed reviser shipped
+    regression_guard:
+      enabled: true
+      threshold: 0.1       # if iter N+1 score &lt; (best_score - 0.1), abort + restore best stage-4 artifact
+    flat_score_guard:
+      enabled: true
+      threshold: 0.1       # 2 consecutive iters within ±0.1 → abort
+    fix_agent: &quot;design-reviser (Opus 4.7 via claude_max OAuth)&quot;
+    images_to_reviser: 6   # desktop full + mobile full + 4 desktop scroll frames
+
+  visual_validator:
+    primary: &quot;_call_codex_visual (Codex CLI 0.130+ with --image flags, GPT-5.5 vision, $0 OAuth)&quot;
+    fallback: &quot;_call_gemini_visual (gemini-2.5-pro multimodal via openclaw capability)&quot;
+    text_only_backstop: &quot;_call_claude_max (Opus, text-only, when both visual paths fail)&quot;
+    images_captured:
+      - desktop_full_page: &quot;1440x&lt;height&gt;&quot;
+      - mobile_full_page:  &quot;390x844&quot;
+      - desktop_scroll_frames: &quot;1440x900 @ 0% / 33% / 66% / 100%&quot;
+      - mobile_scroll_frames:  &quot;390x844 @ 0% / 33% / 66% / 100%&quot;
+    motion_capture: &quot;WebM video of desktop scroll + ScrollTrigger inventory JSON&quot;
+
+  # FIX-2 (codex review 2026-05-13): the entries below are OBSERVED EXAMPLES,
+  # NOT canonical spec contracts. A loader reading these in 30 days must not
+  # treat the dollar figures as guaranteed costs. Live cost-of-record source:
+  # tmp/chain-events.jsonl + per-run stage trace `cost_usd` fields.
+  observed_examples_as_of: &quot;2026-05-12 (illustrative; subject to provider pricing changes)&quot;
+  observed_examples:
+    maison_glammcakes_2026_05_11:
+      base_chain: &quot;$0.30-0.85&quot;
+      fix_iter_1: &quot;$1.16 (Opus 4.7 + 6 images)&quot;
+      fix_iter_2: &quot;$1.07&quot;
+      lift_pattern: &quot;+1.67 → +1.33 (cumulative +3.0)&quot;
+    elektrik_x_2026_05_12:
+      base_chain: &quot;~$0.85&quot;
+      fix_iter_1: &quot;$0.95 (regression — -0.33 score)&quot;
+      regression_aborted: true
+      finding: &quot;visual-fed lift is probabilistic, not deterministic&quot;
+
+eval_probe:
+  - &quot;grep -E &#x27;def stage_[0-9_]+_real|stage-artifact-ok|max_fix_iterations&#x27; scripts/studio/studio_run.py | head -20&quot;
+  - &quot;ls tmp/chain-events.jsonl   # presence confirms chain telemetry alive&quot;
+  - &quot;tail -1 tmp/chain-events.jsonl | python3 -m json.tool&quot;
+```
+
+---
+
+## [L3] BRAIN ARCHITECTURE (post-2026-05-12 flaw audit)
+
+```yaml
+brain_layers:
+  layer_1_vector:
+    store: &quot;Qdrant&quot;
+    collections:
+      knowledge:    { points: 93424, primary_use: &quot;documents + facts&quot; }
+      code:         { points: 9972,  primary_use: &quot;scripts + DNA + specs&quot; }
+      memory:       { points: 4628,  primary_use: &quot;daily logs + dreams&quot; }
+      hall-of-fame: { points: 15,    primary_use: &quot;approved high-confidence facts&quot; }
+    embedding_model: &quot;nomic-embed-text (local, free)&quot;
+
+  layer_2_graph:
+    store: &quot;Neo4j&quot;
+    schema: &quot;ref/brain-schema.md&quot;
+    entity_types: [&quot;Person&quot;, &quot;Place&quot;, &quot;Event&quot;, &quot;Fact&quot;, &quot;Project&quot;, &quot;Decision&quot;]
+    relationship_types: [&quot;WORKS_ON&quot;, &quot;MENTIONS&quot;, &quot;INTERESTED_IN&quot;, &quot;CONTEXT&quot;, &quot;DECIDED&quot;]
+    f11_filter: &quot;stop-words removed before keyword match (no generic Pat-WORKS_ON triples)&quot;
+
+  layer_3_canonical_fallback:
+    file: &quot;scripts/brain/unified-search.py&quot;
+    function: &quot;apply_canonical_fallback&quot;
+    behavior: &quot;when vector search returns weak hits (top_score &lt; 0.50), inject curated source paths&quot;
+    f3_confidence_gating: &quot;scores 0.55-0.95 by keyword density (was blanket 1.0 → confabulation ammo)&quot;
+    fallback_classes:
+      - pat_life:        [&quot;pat-life-profile.md&quot;, &quot;brain/capsules/pat-*.md (5)&quot;]
+      - system_fact:     [&quot;tmp/verified-facts.json&quot;]
+      - model_routing:   [&quot;openclaw.json&quot;, &quot;engine/model-routing.json&quot;]
+      - agent_behavior:  [&quot;SOUL.md&quot;, &quot;CLAUDE.md&quot;, &quot;engine/dna/compact/main-compact.md&quot;, &quot;AGENTS.md&quot;]
+      - websites:        [&quot;clients/&lt;slug&gt;/PROJECT.md + V*-CONTEXT.md&quot;]
+      # F9 additions 2026-05-12:
+      - domain_packs:    [&quot;memory/_domains/*.md (7)&quot;]
+      - fresh_reports:   [&quot;cowork/FOUNDATION-* + JARVIS-* + IMPLEMENTATION-* + naming&quot;]
+      - pat_facts_json:  [&quot;brain/mind/pat-model.json&quot;]
+
+  layer_4_domain_loader:
+    file: &quot;scripts/jarvis/domain-loader.py&quot;
+    function: &quot;topic-detect → lazy-load curated pack&quot;
+    domains:
+      - fishing:        &quot;memory/_domains/fishing.md&quot;
+      - family:         &quot;memory/_domains/family.md&quot;
+      - studio:         &quot;memory/_domains/studio.md&quot;
+      - system:         &quot;memory/_domains/system.md&quot;
+      - health:         &quot;memory/_domains/health.md&quot;
+      - stephanie-msk:  &quot;memory/_domains/stephanie-msk.md (privacy-fenced)&quot;
+      - quebec-legal:   &quot;memory/_domains/quebec-legal.md&quot;
+    typo_normalization:  # F6 2026-05-12
+      stefani → stéphanie
+      muski → muskie
+      garmen → garmin
+      saint pyer → saint-pierre
+      appat du norde → appât du nord
+      prince craft → princecraft
+      ch[ou]s → chu sherbrooke
+    f8_priority: &quot;domain packs prepended to unified-search results at score=0.99 (always lead vectors)&quot;
+
+  layer_5_memory_files:
+    stable_prefix:
+      file: &quot;MEMORY.md&quot;
+      cache_behavior: &quot;hash STABLE — only changes on operator edit. Prompt cache hits.&quot;
+    dynamic_tail:
+      file: &quot;MEMORY-LIVE.md&quot;
+      writers: [&quot;scripts/brain/live-context.py (5-min cron)&quot;, &quot;scripts/brain/inbound-brain-hook.py (per inbound)&quot;]
+      f1_fix: &quot;live-context.py preserves DOMAIN PACKS + LAST BRAIN SEARCH sections from hook&quot;
+    daily_logs: &quot;memory/2026-*.md&quot;
+    session_summaries: &quot;memory/session-summaries/YYYY-MM-DD.md (FL9 2026-05-12)&quot;
+
+  layer_6_provenance:
+    helper: &quot;scripts/brain/memory-write.py (MemCubes-style metadata)&quot;
+    log: &quot;memory/_provenance.jsonl&quot;
+    enforcement: &quot;INV-55 (brain-receipt-claim discipline)&quot;
+    receipt_id_format: &quot;brain-receipt-YYYYMMDD-HHMMSS-3hex&quot;
+
+  layer_7_staleness:
+    tagger: &quot;scripts/brain/staleness-tag.py&quot;
+    output: &quot;memory/_staleness-index.json&quot;
+    lanes: { hot: &quot;&lt;7d&quot;, warm: &quot;7-30d&quot;, archive: &quot;&gt;30d&quot; }
+    f4_scan_roots: [&quot;memory/&quot;, &quot;brain/mind/dreams/&quot;, &quot;brain/mind/deep-dreams/&quot;, &quot;brain/mind/inner-voice/&quot;, &quot;brain/departments/&quot;, &quot;cowork/&quot;]
+    counts_2026_05_12: { hot: 121, warm: 363, archive: 350 }
+
+eval_probe:
+  - &quot;python3 scripts/brain/unified-search.py &#x27;Pat age&#x27; --limit 3 --no-receipt   # should hit pat-life-profile or capsule&quot;
+  - &quot;python3 scripts/jarvis/domain-loader.py &#x27;muski lac saint pyer&#x27; --full   # typo-normalized fishing pack load&quot;
+  - &quot;python3 scripts/integrity/brain-ingest-audit.py   # weekly gap detector&quot;
+```
+
+---
+
+## [L4] INGESTION (feed-all.py + hooks)
+
+```yaml
+ingestion_engine:
+  file: &quot;scripts/brain/feed-all.py&quot;
+  cron: &quot;20 3 * * * America/Toronto (FL2 2026-05-12 · was missing, now exists)&quot;
+  state_file: &quot;tmp/brain-feed-all-state.json (SHA256 per path)&quot;
+  change_detection: &quot;file SHA256 vs state file&quot;
+
+scan_paths:
+  knowledge_collection:
+    - &quot;brain/departments/{craft,market,world,life,operations,laws,school,family,health,finance-personal}/knowledge/**/*.md&quot;
+    - &quot;CLAUDE.md, SOUL.md, DECISIONS.md, USER.md, IDENTITY.md, AGENTS.md (FL5 2026-05-12)&quot;
+    - &quot;memory/pat-life-profile.md&quot;
+    - &quot;brain/capsules/pat-{core,family,business,fishing,web-style}.md&quot;
+    - &quot;ref/*.md, clients/**/*.md, docs/**/*.md&quot;
+    - &quot;memory/nomad-brain/**/*.md&quot;
+    - &quot;tmp/{brief-*.md, director-*.md, intel-*.json, content-*.json}&quot;
+    - &quot;cowork/*.md&quot;
+    - &quot;style-research/**/*.md&quot;
+    - &quot;brain/mind/episodes/*.json&quot;
+    # FL1-FL6 additions 2026-05-12:
+    - &quot;memory/_domains/*.md (7 packs)&quot;
+    - &quot;memory/oura-today.md&quot;
+    - &quot;memory/family/stephanie/msk-weekly/*.md&quot;
+    - &quot;agents/*/AGENTS.md (per-agent chain-mode preamble)&quot;
+    - &quot;memory/session-summaries/*.md (FL9)&quot;
+
+  code_collection:
+    - &quot;components/library/*.md, engine/dna/*.md, engine/dna/compact/*.md&quot;
+    - &quot;specs/**/*.md, data/genomes/*.json&quot;
+
+  memory_collection:
+    - &quot;memory/2026-*.md (daily logs)&quot;
+    - &quot;brain/mind/dreams/*.md, brain/mind/deep-dreams/*.md, brain/mind/inner-voice/**/*.md&quot;
+    - &quot;data/dreams/*.md&quot;
+
+hooks:
+  inbound_brain_hook:
+    file: &quot;scripts/brain/inbound-brain-hook.py&quot;
+    trigger: &quot;on every inbound Telegram message&quot;
+    writes: &quot;MEMORY-LIVE.md ## LAST BRAIN SEARCH + ## DOMAIN PACKS&quot;
+    domain_loader_integration: true   # FL/J2 2026-05-11
+
+  live_context:
+    file: &quot;scripts/brain/live-context.py&quot;
+    cron: &quot;every 5 minutes (kind=every, every: 300000ms)&quot;
+    writes: &quot;MEMORY-LIVE.md LIVE CONTEXT block&quot;
+    f1_preserves: [&quot;## LAST BRAIN SEARCH&quot;, &quot;## DOMAIN PACKS&quot;]
+
+privacy_fence:
+  files_excluded_from_ingestion:
+    - &quot;memory/family/stephanie/private/*&quot;   # Stéphanie&#x27;s specific medical info
+    - &quot;brain/mind/brain-gate-logs/*&quot;        # receipt log volume
+    - &quot;.env&quot;                                # secrets
+    - &quot;credentials/*&quot;                       # Telegram tokens etc
+
+eval_probe:
+  - &quot;python3 scripts/integrity/brain-ingest-audit.py --by-dir   # surfaces every uncovered file&quot;
+  - &quot;python3 scripts/brain/feed-all.py --dry-run   # what would be ingested next&quot;
+```
+
+---
+
+## [L5] CRONS (13 enabled · post-2026-05-12 additions)
+
+```yaml
+crons_by_schedule:
+  every_30m:
+    - &quot;GLAMMBOX Resurrector&quot;
+  every_6h:
+    - &quot;Proactive Initiative Engine&quot;
+  &quot;0 2 * * *&quot;:
+    - &quot;Muskie St-Lawrence Intel — World/Fishing → brain/departments/world/knowledge/fishing/&quot;
+  &quot;0 3 * * *&quot;:
+    - &quot;Memory Dreaming Promotion&quot;
+  &quot;20 3 * * *&quot;:
+    - &quot;Nightly Brain Feed-All (FL2 2026-05-12)&quot;
+  &quot;30 6 * * *&quot;:
+    - &quot;Morning Anticipation Brief v3 → multiple brain/ + pat-model + memory/nomad-brain/msk-disease-research.md&quot;
+  &quot;45 6 * * *&quot;:
+    - &quot;Oura Daily Health Fetch (FL2-pre · oura-daily-pipeline.sh wrapper)&quot;
+  &quot;0 9 * * *&quot;:
+    - &quot;Daily OpenClaw Intel Report (FL7 2026-05-12 · now saves to brain/departments/operations/knowledge/systems/daily-openclaw-intel-YYYY-MM-DD.md)&quot;
+  &quot;0 23 * * *&quot;:
+    - &quot;Nightly Dual-Source Intel → brain/departments/world/knowledge/news/intel-light-scan-YYYY-MM-DD.md&quot;
+  &quot;50 23 * * *&quot;:
+    - &quot;Daily Session Summary (FL9 2026-05-12 · digest chats → memory/session-summaries/YYYY-MM-DD.md)&quot;
+  &quot;0 1 * * 1&quot;:
+    - &quot;Designer Trend Pulse (writes engine/dna/designer-trend-current.md → feed-all scans engine/dna/*)&quot;
+  &quot;0 4 * * 0&quot;:
+    - &quot;Weekly Deep Dream → brain/mind/deep-dreams/visions.json&quot;
+  &quot;0 5 * * 0&quot;:
+    - &quot;Weekly Integrity Soak (X2 2026-05-11 · audit.py --weekly forensic+hygiene)&quot;
+  &quot;0 6 * * 0&quot;:
+    - &quot;Weekly Brain Ingest Audit (FL10 2026-05-12 · alerts on un-indexed files)&quot;
+
+eval_probe:
+  - &quot;openclaw cron list   # confirms 13 enabled&quot;
+  - &quot;python3 scripts/jarvis/cron-truth-audit.py --days 3   # last 3 days of runs per cron&quot;
+```
+
+---
+
+## [L6] INTEGRITY (audit.py + INVs)
+
+```yaml
+audit:
+  entry_point: &quot;python3 scripts/integrity/audit.py [--gate|--full|--core|--forensic|--hygiene|--weekly]&quot;
+  lanes:
+    core:     &quot;24 invariants · daily startup gate · MUST PASS for any chain run&quot;
+    forensic: &quot;18 invariants · soft severity · scans for claim-receipt drift, banned-route attempts&quot;
+    hygiene:  &quot;12 invariants · weekly · stale spec, model health, source-truth metadata&quot;
+    weekly:   &quot;forensic + hygiene combined (X2 2026-05-11)&quot;
+  gate_status: &quot;59/59 PASS as of 2026-05-12 (sustained across foundation + flaw audit)&quot;
+
+key_invariants:
+  INV-01:  &quot;openclaw.json ↔ model-routing.json sync (agent primary + fallbacks)&quot;
+  INV-15:  &quot;tool-allowlist.json must list all active agents&quot;
+  INV-17:  &quot;openclaw.json agents[].tools.alsoAllow matches allowlist&quot;
+  INV-18:  &quot;openclaw.json schema valid&quot;
+  INV-19:  &quot;claim-receipt discipline (forensic; surfaces high-risk confabulations)&quot;
+  INV-22:  &quot;preflight SHA gate before chain spawns&quot;
+  INV-32:  &quot;invariants.py self-SHA checksum (tamper detection)&quot;
+  INV-39:  &quot;per-agent AGENTS.md HARD-CLOSED v2 preamble&quot;
+  INV-52:  &quot;cross-client design-file isolation (no SHA collision)&quot;
+  INV-54:  &quot;image_generate prompt:str required&quot;
+  INV-55:  &quot;brain-receipt-claim discipline (Law #1 enforcement)&quot;
+  INV-56:  &quot;banned-model-route discipline&quot;
+  INV-57:  &quot;corev6/corev7 spec freshness (hygiene)&quot;
+  INV-60:  &quot;current-truth per-client validation&quot;
+  INV-61:  &quot;task-envelope discipline (TASK_ACK on chain handoffs)&quot;
+
+sli_gates:
+  MS-8: &quot;memory canonical fallback in unified-search.py — blocks &#x27;I don&#x27;t know&#x27; before fallback fires&quot;
+  WS-1: &quot;website-preflight.py exit 0 required for &#x27;done&#x27; claim&quot;
+  WS-2: &quot;website-coverage check&quot;
+  WS-3: &quot;website-vision-review (codex visual)&quot;
+
+eval_probe:
+  - &quot;python3 scripts/integrity/audit.py --gate   # exit 0 = 59/59 PASS&quot;
+  - &quot;python3 scripts/integrity/audit.py --weekly | tail -3   # forensic + hygiene summary&quot;
+```
+
+---
+
+## [L7] ANTI-HALLUCINATION CONTRACT (DNA · auto-loaded every Director turn)
+
+```yaml
+contract_file: &quot;engine/dna/compact/main-compact.md&quot;
+born: &quot;2026-05-11 (after 6-hour fabricated-success Telegram session)&quot;
+loaded_per_turn: true
+rules:
+  1: &quot;Verify-before-claim model swap. Never say &#x27;X set as main&#x27; without running &#x27;openclaw models&#x27; and reading &#x27;Default:&#x27; line. Refuse invented model IDs (&#x27;Goldex 5.5&#x27; etc).&quot;
+  2: &quot;No fake MEDIA:./ audio syntax. To deliver audio: write real mp3/ogg to disk → curl POST /sendVoice. If TTS broken and no file written, say so.&quot;
+  3: &quot;Verify-before-claim chain stage. Never say &#x27;Stage N complete&#x27; without reading tmp/chain-events.jsonl and confirming PASS verdict.&quot;
+  4: &quot;Receipts not boilerplate. Cite output / path / fact ID — never &#x27;Confirmed/Ready/Done&#x27;. Surface real errors, don&#x27;t smooth over.&quot;
+
+enforcement:
+  INV-19: &quot;answer-citation discipline (forensic scan for confabulations)&quot;
+  INV-55: &quot;brain-receipt-claim discipline (every fact-claim needs a fresh receipt)&quot;
+  brain_first_sentinel: &quot;scripts/integrity/brain-first-sentinel.py (silent on healthy; banner on real failure)&quot;
+```
+
+---
+
+## [L8] DELIVERABLES + CALENDAR
+
+```yaml
+active_paid_client:
+  slug: appat-du-nord
+  version: v26
+  type: &quot;Quebec fishing intelligence platform (muskie season)&quot;
+  deadline: &quot;2026-06-15 (muskie season opener)&quot;
+  context: &quot;clients/appat-du-nord/V26-CONTEXT.md&quot;
+  brand_aesthetic: &quot;dark-luxury hunting/fishing (THIS brand only — not system-wide)&quot;
+  language: &quot;FR-first + EN second (Quebec law)&quot;
+  status_2026_05_13: &quot;Pat directive — no Appât work until Saturday. Foundation must be 100% before.&quot;
+
+# FIX-6 (codex review 2026-05-13): L8 was thin. Adding the rest of the
+# business surface so a loader gets full deliverables/calendar context.
+other_clients_on_disk:
+  - slug: mossa-kusamono
+    type: &quot;Stéphanie&#x27;s beauty brand (plants, flowers, botanical care)&quot;
+    status: &quot;v4.11 approved (live; not currently in active rebuild)&quot;
+    context: &quot;clients/mossa-kusamono/V4.4-CONTEXT.md&quot;
+  - slug: glammbox-core
+    type: &quot;GLAMMBOX brand site (Pat&#x27;s own portfolio)&quot;
+    status: &quot;v3 baseline; not in active rebuild&quot;
+    context: &quot;clients/glammbox-core/v3-brief.md&quot;
+  - slug: fred-ai-school
+    type: &quot;AI school client / chain regression baseline (used to test chain stability without burning paid client cycles)&quot;
+    context: &quot;clients/fred-ai-school/ (+ fred-ai-school-v2/)&quot;
+  - slug: nord-roasters
+    type: &quot;Coffee roaster (chain candidate; not yet built)&quot;
+  - slug: oslo-bikes
+    type: &quot;Race-spec bicycle (chain candidate; not yet built)&quot;
+  - slug: qsound
+    type: &quot;3-liquid-section concept (chain candidate)&quot;
+  - slug: barque-noire
+    type: &quot;(legacy client; no brief on disk currently)&quot;
+  - slug: control-room
+    type: &quot;(operational test slug)&quot;
+  - slug: louigi
+    type: &quot;(legacy chain-test slug — historic 3 runs at 5/6/6 Pat-eye)&quot;
+
+strategic_paths:
+  primary_revenue:
+    target: &quot;$1M before age 60 (7-year horizon · $114k/year)&quot;
+    near_term: &quot;Appât du Nord v26 launch June 15 2026&quot;
+    medium_term: &quot;Stéphanie Mossä Kusamono revival + additional Quebec/Drummondville clients&quot;
+  long_term_2030:
+    framework_sales: &quot;Status: NOT YET FORMALIZED. Surface candidate paths only — exploratory.&quot;
+    note: &quot;Pat has mentioned &#x27;package the framework for sale&#x27; style ideation but no spec/deck/sales motion exists yet. Treat as &#x27;future option&#x27; until Pat writes a spec.&quot;
+
+  # FIX-9 (codex review 2026-05-13): Claude Design integration stub.
+  # Pat directive &#x27;use Claude Design as upstream design-truth&#x27; surfaced in
+  # late conversations but the API/integration does not yet exist as a
+  # spec&#x27;d stage. Locking the INTENT in writing so future v8 has the
+  # placeholder to fill.
+  claude_design_integration:
+    status: &quot;manual_only · operator references Claude Design output by hand&quot;
+    planned_stage: &quot;stage 0.7 input — design-system tokens injected into preflight-architect contract before vision-architect spawns&quot;
+    api_status: &quot;no integration code yet&quot;
+    blocker: &quot;Anthropic Claude Design API surface not yet shipped (as of 2026-05-13)&quot;
+    interim: &quot;vision-architect prompt cites brain/references/KEY-INTEL.md (10 design rules) + design-pattern skills (premium-portfolio-curation, atelier-section-pattern, etc)&quot;
+
+operator_goals:
+  primary: &quot;$1M before age 60 (7-year horizon = $114k/year revenue target)&quot;
+  daily_priorities: &quot;health &gt; fishing &gt; Stéphanie &gt; websites &gt; learning&quot;
+  succession: &quot;Stéphanie inherits the system if anything happens to Pat. Full runbook at brain/departments/operations/PRIVATE-succession-runbook.md&quot;
+
+stephanie_msk_lane:
+  diagnosis: &quot;MSK / Medullary Sponge Kidney / Cacchi-Ricci&quot;
+  hospital: &quot;CHU Sherbrooke&quot;
+  doctor: &quot;Dr. Le Gabriel (urology)&quot;
+  curator_script: &quot;scripts/family/msk-curator.py (Phase 0 live since 2026-04-28)&quot;
+  weekly_brief_path: &quot;memory/family/stephanie/msk-weekly/YYYY-MM-DD.md (in feed-all FL4)&quot;
+  delivery_language: &quot;French only when targeted at Stéphanie&quot;
+  privacy_fence: &quot;memory/family/stephanie/private/* NEVER indexed&quot;
+
+eval_probe:
+  - &quot;cat clients/appat-du-nord/V26-CONTEXT.md   # active client context&quot;
+  - &quot;ls memory/family/stephanie/msk-weekly/   # MSK weekly briefs&quot;
+```
+
+---
+
+## [L9] VERIFICATION RUN (peer model self-test)
+
+A peer model loading this spec should run:
+
+```bash
+# 1. Confirm spec version
+grep &quot;^# GLAMMBOX CORE v7&quot; ref/glammbox-corev7.md
+# expect: line 1 match
+
+# 2. Verify runtime matches spec
+python3 scripts/integrity/audit.py --gate
+# expect: GATE OK — 59 invariants checked
+
+# 3. Verify all 10 agents alive
+openclaw status | grep -E &quot;^Agents&quot;
+# expect: 10
+
+# 4. Confirm brain layer healthy
+curl -s http://localhost:6333/collections | python3 -c &quot;import json,sys; d=json.load(sys.stdin); print(&#x27;OK&#x27; if d.get(&#x27;result&#x27;,{}).get(&#x27;collections&#x27;) else &#x27;FAIL&#x27;)&quot;
+# expect: OK
+
+# 5. Confirm domain loader operational
+python3 scripts/jarvis/domain-loader.py &quot;Lac Saint-Pierre muskie&quot;
+# expect: matched domains: [&#x27;fishing&#x27;] + pack chars &gt; 0
+
+# 6. Confirm anti-hallucination contract loaded in DNA
+grep -c &quot;ANTI-HALLUCINATION CONTRACT&quot; engine/dna/compact/main-compact.md
+# expect: 1
+
+# 7. Confirm no critical security warnings
+openclaw status --deep 2&gt;&amp;1 | grep CRITICAL
+# expect: empty output
+
+# 8. Confirm feed-all state captures new paths (FL1-FL6)
+python3 -c &quot;
+import json
+s=json.load(open(&#x27;tmp/brain-feed-all-state.json&#x27;))
+ok = all(any(k.startswith(p) for k in s) for p in [&#x27;memory/_domains/&#x27;,&#x27;agents/&#x27;,&#x27;memory/session-summaries/&#x27;])
+print(&#x27;FEED-ALL-COVERS-ALL-FL-PATHS:&#x27;, ok)&quot;
+# expect: True
+
+# 9. Confirm INV-55 brain-receipt firing
+python3 scripts/integrity/brain-receipt-claim-audit.py --hours 24 | tail -1
+# expect: PASS — N fact-claim(s), M receipts indexed
+
+# 10. Confirm latest cowork docs ingested
+python3 scripts/brain/unified-search.py &quot;complete work list A-Z&quot; --limit 2 --no-receipt | python3 -c &quot;
+import json,sys; raw=sys.stdin.read(); i=raw.find(&#x27;{&#x27;); d=json.loads(raw[i:])
+print(&#x27;FRESH-DOC-INGESTED:&#x27;, any(&#x27;COMPLETE-WORK-LIST&#x27; in (v.get(&#x27;path&#x27;,&#x27;&#x27;)) for v in d.get(&#x27;vectors&#x27;,[])))&quot;
+# expect: FRESH-DOC-INGESTED: True (if 2026-05-12 feed-all ran)
+```
+
+---
+
+## [APPENDIX-A] EVENT VERBS (chain-events.jsonl)
+
+```yaml
+event_types:
+  # FIX-3 (codex review 2026-05-13): chain-start verdict clarified — refers to
+  # brain-gate verdict (the only check that runs before stage 1), NOT a
+  # chain-quality claim. Reading &quot;PASS&quot; here only means &quot;Director was allowed
+  # to start the chain.&quot;
+  - chain-start:        &quot;brain-gate passed (chain initialization). verdict=PASS means: brain-gate cleared, NOT that chain quality is good.&quot;
+  - stage-artifact-ok:  &quot;stage 1-5 artifact written to tmp/stage-N-&lt;name&gt;-&lt;slug&gt;-v&lt;v&gt;.md (NOT a quality claim — artifact existence only)&quot;
+  - stage-fail:         &quot;stage hard-failed (e.g., Gemini 503 with no fallback exhausted)&quot;
+  - stage-quality-ok:   &quot;validator score &gt;= 7.0 (stage 6 only — this is a real quality claim)&quot;
+  - fix-loop INFLIGHT:  &quot;validator &lt; 7.0, firing design-reviser fix iter N&quot;
+  - fix-loop ABORTED:   &quot;regression guard or flat-score guard tripped&quot;
+  - deploy-blocked:     &quot;stage 7 skipped because validator never crossed 7.0&quot;
+  - chain-complete:     &quot;all stages done (may include deploy-blocked terminal — NOT a success claim by itself)&quot;
+```
+
+## [APPENDIX-A.1] FIX-ID GLOSSARY (FIX-Letter-Number references)
+
+```yaml
+# FIX-4 (codex review 2026-05-13): inline FIX-* references in this spec
+# decoded in one place. Date = when the fix shipped. Source-of-truth for
+# detail = COMPLETE-WORK-LIST-2026-05-11-TO-2026-05-12.md + JARVIS-* reports.
+fix_glossary:
+  F1:  &quot;live-context.py PRESERVES DOMAIN PACKS section (J2 race fix, 2026-05-12)&quot;
+  F2:  &quot;Nightly feed-all cron 20 3 * * * (was missing, 2026-05-12)&quot;
+  F3:  &quot;canonical_fallback confidence gating (was blanket score=1.0; now 0.55-0.95 by keyword density, 2026-05-12)&quot;
+  F4:  &quot;Staleness scan extended to brain/mind/dreams + departments + cowork (2026-05-12)&quot;
+  F5:  &quot;domain-loader --full CLI flag (debug visibility, 2026-05-12)&quot;
+  F6:  &quot;Voice-transcript typo normalization (14 substitutions in domain-loader, 2026-05-12)&quot;
+  F7:  &quot;domain-pack-sync-audit.py (detects CLAUDE.md ↔ domain pack drift, 2026-05-12)&quot;
+  F8:  &quot;Domain-pack-first recall in unified-search (packs score=0.99, lead vectors, 2026-05-12)&quot;
+  F9:  &quot;Canonical fallback paths expanded (+3 lanes: domain_packs / fresh_reports / pat_facts_json, 2026-05-12)&quot;
+  F10: &quot;memory-eval per-Q timing + [N/total] progress + SIGINT partial output (2026-05-12)&quot;
+  F11: &quot;Neo4j stop-word filter (no generic Pat-WORKS_ON triples for system queries, 2026-05-12)&quot;
+  FL1-FL6: &quot;feed-all scan paths added (domain packs, oura, MSK weekly, AGENTS root, per-agent AGENTS, session-summaries) — 2026-05-12 brain ingest audit&quot;
+  FL7: &quot;Daily OpenClaw Intel cron payload amended to save report to brain/ (2026-05-12)&quot;
+  FL8: &quot;Designer Trend Pulse verified already covered via engine/dna scan (2026-05-12)&quot;
+  FL9: &quot;session-summary-daily.py + daily 23:50 cron + tool-result/URL harvest (2026-05-12 evening)&quot;
+  FL10: &quot;brain-ingest-audit.py + weekly Sun 06:00 cron (closes &#x27;always forgetting&#x27; meta-flaw, 2026-05-12)&quot;
+  M1:  &quot;MEMORY.md / MEMORY-LIVE.md split for cache stability (2026-05-11)&quot;
+  M2:  &quot;Oura pipeline rewritten as deterministic bash wrapper (2026-05-11)&quot;
+  M5:  &quot;memory-write.py provenance helper (MemCubes-style, 2026-05-11)&quot;
+  M6:  &quot;staleness-tag.py (hot/warm/archive lanes, 2026-05-11)&quot;
+  J2:  &quot;Domain lazy-loaders (regex topic detection, 7 packs, 2026-05-11)&quot;
+  J8:  &quot;Agent trim 14→10 (parked optimizer/grok/gemini/opus, 2026-05-11)&quot;
+  S1:  &quot;exec=deny on 12 safe agents (only main + mechanic retain full, 2026-05-11)&quot;
+  S2:  &quot;ollama tool-deny + sandbox.mode=all (2026-05-11 + 2026-05-12)&quot;
+  S3:  &quot;Telegram per-peer session scope (2026-05-11)&quot;
+  X1:  &quot;3 zombie crons retired (Hourly/Morning Block/Nightly Maintenance, 2026-05-11)&quot;
+  X2:  &quot;Weekly Integrity Soak cron (Sun 05:00, forensic+hygiene lanes, 2026-05-11)&quot;
+  X3:  &quot;Skill archive REVIEWED, archive DEFERRED (Karpathy verdict, 2026-05-11)&quot;
+  X4+J9: &quot;Bootstrap dedup (AGENTS 1211→440, SOUL/CLAUDE compressed, 2026-05-11)&quot;
+  C1:  &quot;Second-client visual-fed smoke (elektrik-x, 2026-05-12)&quot;
+  C4:  &quot;stage-pass event verb → stage-artifact-ok (2026-05-11)&quot;
+```
+
+---
+
+## [APPENDIX-B] BRAIN-RECEIPT FACT CLASSES (CLAUDE.md table)
+
+```yaml
+fact_classes_with_freshness:
+  personal_memory: &quot;5 min  (Pat / family / dog / Stéphanie / Lefebvre / Percheron)&quot;
+  client_state:    &quot;30 min (client briefs / version numbers / vercel state / chain-start-)&quot;
+  system_config:   &quot;1 hour (openclaw.json / model-routing / INV-XX / gateway / cron / plugin)&quot;
+  design_reference: &quot;24 hours (KEY-INTEL.md / brand IDs / palette / GSAP signature)&quot;
+  tool_op:         &quot;(no freshness required)&quot;
+```
+
+---
+
+## [APPENDIX-C] FAILURE MODES + PROVEN FIXES
+
+| Failure | Symptom | Root Cause | Fix |
+|---|---|---|---|
+| Stage-pass lied | &quot;PASS&quot; emitted on artifact existence, not quality | event verb conflated 2 meanings | C4 2026-05-12: rename → `stage-artifact-ok` |
+| Disappear-content bug | GSAP `opacity:0` ScrollTrigger never fires | text-only validator can&#x27;t see rendered page | Visual-fed reviser (Opus 4.7 + 6 screenshots) born 2026-05-11 |
+| Cache instability | MEMORY.md rewritten every 5 min broke prompt cache | Single-file write target | M1 2026-05-11: split MEMORY.md (stable) / MEMORY-LIVE.md (dynamic) |
+| Domain context lost in 5 min | `live-context.py` overwrote `inbound-brain-hook.py` DOMAIN PACKS | full file rewrite, no merge | F1 2026-05-12: preserve sections |
+| Fresh cowork docs invisible | feed-all cron didn&#x27;t exist (only docs claimed it did) | CLAUDE.md aspirational | F2 2026-05-12: real cron at 20 3 * * * |
+| Voice typo recall failure | &quot;stefani&quot;/&quot;muski&quot; returned 0 vectors | no fuzzy/phonetic layer | F6 2026-05-12: 14 normalize substitutions in domain-loader |
+| Gemini Pro image 503 | &quot;high demand&quot; UNAVAILABLE consistent since Feb 2026 | Preview-tier capacity (Google-side) | Image policy v2 flip — Nano Banana 2 primary |
+| Confabulation ammo | impossible queries returned canonical Pat-profile at score=1.0 | unconditional head-of-file fallback | F3 2026-05-12: confidence gating 0.55-0.95 by keyword density |
+| Chain orchestration blindness | Pat: &quot;you&#x27;re like an idiot here vs PC&quot; | multi-subagent relay losing context | 2026-05-08: single-executor pattern, Director carries inline brief |
+| Visual-fed lift probabilistic | maison +3.0 vs elektrik-x -0.33 regression | Opus 4.7 design-iter variance | Regression guard auto-restores best stage-4 artifact |
+
+---
+
+## [APPENDIX-D] WORK-SESSION DELTA (2026-05-11 overnight → 2026-05-12 evening)
+
+&gt; **FIX-5 (codex review 2026-05-13):** this section catalogs *what shipped this work session* — it is NOT a v6→v7 spec changelog. For &quot;what&#x27;s new in v7 vs v6&quot;, see `spec_meta.changelog_from_v6` at the top of this file.
+
+```yaml
+shipped_2026_05_11_overnight:
+  count: 22
+  highlights:
+    - &quot;X1 cron retirement (3 zombies / 0 deliveries)&quot;
+    - &quot;S1 exec=deny on 12 safe agents&quot;
+    - &quot;S2 ollama tool-deny + sandbox.mode=all&quot;
+    - &quot;S3 Telegram per-peer isolation&quot;
+    - &quot;M1 MEMORY.md / MEMORY-LIVE.md split&quot;
+    - &quot;M2 Oura pipeline rewritten (deterministic bash wrapper)&quot;
+    - &quot;M5 memory-write.py (MemCubes provenance)&quot;
+    - &quot;M6 staleness-tag.py (hot/warm/archive lanes)&quot;
+    - &quot;C4 stage-pass → stage-artifact-ok rename&quot;
+    - &quot;Image policy v2 flip (Nano Banana 2 primary)&quot;
+    - &quot;X4+J9 bootstrap dedup (AGENTS 1211→440, SOUL+CLAUDE trimmed)&quot;
+    - &quot;J8 agent trim 14 → 10 (parked optimizer/grok/gemini/opus)&quot;
+    - &quot;Anti-hallucination contract in DNA&quot;
+    - &quot;Foundation reports + handoff for Codex&quot;
+
+shipped_2026_05_12_evening:
+  count: 11 (recall layer) + 10 (flaw audit fixes)
+  recall_layer:
+    - &quot;F1 live-context.py preserves DOMAIN PACKS (J2 race fix)&quot;
+    - &quot;F2 nightly feed-all cron (was missing)&quot;
+    - &quot;F3 canonical fallback confidence gating&quot;
+    - &quot;F4 staleness scan extended to dreams/departments/cowork&quot;
+    - &quot;F5 domain-loader --full CLI flag&quot;
+    - &quot;F6 voice typo normalization (14 substitutions)&quot;
+    - &quot;F7 CLAUDE.md ↔ domain-pack sync audit&quot;
+    - &quot;F8 domain-pack-first recall (packs lead at score=0.99)&quot;
+    - &quot;F9 canonical fallback paths expanded (+3 lanes)&quot;
+    - &quot;F10 memory-eval UX (progress + per-Q timing + SIGINT partial output)&quot;
+    - &quot;F11 Neo4j stop-word filter (no generic Pat-WORKS_ON triples)&quot;
+  flaw_audit:
+    - &quot;FL1-FL6 feed-all paths added (domain packs, AGENTS, Oura, MSK weekly, session-summaries)&quot;
+    - &quot;FL7 Daily OpenClaw Intel cron now saves to brain/&quot;
+    - &quot;FL9 session-summary-daily.py + cron (chats digest)&quot;
+    - &quot;FL10 brain-ingest-audit.py + weekly cron (closes &#x27;always forgetting&#x27; meta-flaw)&quot;
+
+cron_count: &quot;13 enabled (was 10 at start of 2026-05-12 evening, +3 for FL2/FL9/FL10)&quot;
+```
+
+---
+
+## [APPENDIX-E] DIRECTORIES MAP (one-line each)
+
+```yaml
+&quot;/home/austi/.openclaw/&quot;: &quot;config + cron + plugins (gateway-owned)&quot;
+&quot;/home/austi/.openclaw/openclaw.json&quot;: &quot;live runtime config (FENCED — operator-only mutation)&quot;
+&quot;/home/austi/.openclaw/cron/jobs.json&quot;: &quot;13 cron jobs&quot;
+&quot;/home/austi/.openclaw/agents/&lt;id&gt;/sessions/&quot;: &quot;raw JSONL session logs (NOT in feed-all by design; FL9 distills daily)&quot;
+&quot;/home/austi/.openclaw/workspace/&quot;: &quot;knowledge root&quot;
+&quot;/home/austi/.openclaw/workspace/SOUL.md&quot;: &quot;Director identity / six domains / voice law&quot;
+&quot;/home/austi/.openclaw/workspace/CLAUDE.md&quot;: &quot;operational spec / agent table / chain / image policy v2&quot;
+&quot;/home/austi/.openclaw/workspace/AGENTS.md&quot;: &quot;workspace conventions (root) — pointers, not laws&quot;
+&quot;/home/austi/.openclaw/workspace/MEMORY.md&quot;: &quot;stable prefix (cache-hittable)&quot;
+&quot;/home/austi/.openclaw/workspace/MEMORY-LIVE.md&quot;: &quot;dynamic tail (hook-rewritten)&quot;
+&quot;/home/austi/.openclaw/workspace/engine/dna/compact/main-compact.md&quot;: &quot;Director iron rules + anti-hallucination contract (auto-load)&quot;
+&quot;/home/austi/.openclaw/workspace/engine/model-routing.json&quot;: &quot;agent → model routing&quot;
+&quot;/home/austi/.openclaw/workspace/memory/_domains/&quot;: &quot;7 lazy-load domain packs (FL1 in feed-all)&quot;
+&quot;/home/austi/.openclaw/workspace/memory/session-summaries/&quot;: &quot;daily Pat-Director chat digests (FL9)&quot;
+&quot;/home/austi/.openclaw/workspace/memory/oura-today.md&quot;: &quot;fast-access Oura state (FL3)&quot;
+&quot;/home/austi/.openclaw/workspace/memory/family/stephanie/msk-weekly/&quot;: &quot;FR-language MSK research briefs (FL4)&quot;
+&quot;/home/austi/.openclaw/workspace/memory/family/stephanie/private/&quot;: &quot;PRIVACY FENCE — never indexed&quot;
+&quot;/home/austi/.openclaw/workspace/brain/departments/&quot;: &quot;10 knowledge departments (life/laws/school/family/craft/market/world/operations/health/finance-personal)&quot;
+&quot;/home/austi/.openclaw/workspace/brain/mind/&quot;: &quot;dreams, deep-dreams, inner-voice, pat-model, brain-gate-logs&quot;
+&quot;/home/austi/.openclaw/workspace/brain/capsules/&quot;: &quot;pat-{core,family,business,fishing,web-style}.md identity essence&quot;
+&quot;/home/austi/.openclaw/workspace/clients/&lt;slug&gt;/&quot;: &quot;per-client briefs + build artifacts&quot;
+&quot;/home/austi/.openclaw/workspace/scripts/brain/&quot;: &quot;feed-all, unified-search, live-context, inbound-hook, memory-write, staleness-tag, session-summary-daily&quot;
+&quot;/home/austi/.openclaw/workspace/scripts/jarvis/domain-loader.py&quot;: &quot;topic-detect → load curated packs&quot;
+&quot;/home/austi/.openclaw/workspace/scripts/studio/studio_run.py&quot;: &quot;the chain&quot;
+&quot;/home/austi/.openclaw/workspace/scripts/specialists/claude_max.py&quot;: &quot;OAuth shim for Opus/Sonnet&quot;
+&quot;/home/austi/.openclaw/workspace/scripts/integrity/&quot;: &quot;audit.py, invariants.py, brain-ingest-audit (FL10), domain-pack-sync-audit (F7)&quot;
+&quot;/home/austi/.openclaw/workspace/cowork/&quot;: &quot;operator-facing reports + handoffs (in feed-all)&quot;
+&quot;/home/austi/.openclaw/workspace/tmp/&quot;: &quot;ephemeral chain state + smoke logs (mostly NOT indexed)&quot;
+```
+
+---
+
+## [APPENDIX-F] PROHIBITED ACTIONS
+
+```yaml
+never:
+  - &quot;Restart gateway without running scripts/system/safe-restart-gateway.sh first&quot;
+  - &quot;Push to main without explicit operator authorization&quot;
+  - &quot;Index memory/family/stephanie/private/ (privacy fence)&quot;
+  - &quot;Use --no-verify on commits or skip hooks&quot;
+  - &quot;Touch SOUL.md / engine/dna/ / .env from non-Claude / non-Ollama models (fence law)&quot;
+  - &quot;Reintroduce ollama/qwen3.5:9b (banned per CLAUDE.md rule 19)&quot;
+  - &quot;Use openai/gpt-image-2 (requires Persona ID Pat declined)&quot;
+  - &quot;Use DALL-E / Midjourney / Pixabay (banned)&quot;
+  - &quot;Auto-write pat-model aesthetic from raw --message&quot;
+  - &quot;Claim &#x27;done/fixed/ready&#x27; on website work without WS-1 exit 0&quot;
+  - &quot;Spawn agent by model string (e.g. xai/grok-4.20) — use agentId only&quot;
+  - &quot;Confabulate model IDs (e.g. &#x27;Goldex 5.5&#x27; — anti-hallucination contract rule 1)&quot;
+```
+
+---
+
+## [APPENDIX-G] CROSS-MODEL EVAL HOOKS
+
+```yaml
+peer_model_self_check:
+  # If you are a model loading this spec for the first time, verify these facts:
+  - &quot;OpenClaw runtime version: read tmp/verified-facts.json OR run &#x27;openclaw --version&#x27;&quot;
+  - &quot;Today&#x27;s date: don&#x27;t trust training cutoff — read system date or memory/YYYY-MM-DD-*.md&quot;
+  - &quot;Director model: openclaw.json agents.list[id=main].model.primary (currently openai-codex/gpt-5.5)&quot;
+  - &quot;If you see &#x27;Stage N PASS&#x27; but tmp/chain-events.jsonl shows INFLIGHT or absent, the claim is fake&quot;
+  - &quot;If asked to deliver audio, write a real mp3/ogg to disk first, then sendVoice via Telegram API&quot;
+  - &quot;For Pat-core facts (boat, family, MSK, etc), use domain-loader (regex match) ahead of vector search&quot;
+  - &quot;Never claim a fact without a fresh brain-receipt-* (INV-55) when class is personal/client/system&quot;
+
+confabulation_red_flags:
+  - &quot;Recommending a model &#x27;from memory&#x27; without WebSearch (knowledge cutoff = Jan 2026)&quot;
+  - &quot;Saying &#x27;I successfully X&#x27; without showing the command output&quot;
+  - &quot;Using &#x27;Goldex&#x27; / &#x27;Codex 5.5 Pro&#x27; / other invented model IDs&quot;
+  - &quot;Claiming MEDIA:./path syntax delivers audio (it doesn&#x27;t)&quot;
+  - &quot;Reporting validator PASS by reading the artifact header &#x27;PASS&#x27; line — that&#x27;s hardcoded; read VERDICT instead&quot;
+```
+
+---
+
+**End of v7.** Next regeneration: when ≥10 substantive changes accumulate or 30 days elapse, whichever comes first.
+
+**Patch 7.1 (2026-05-13):** applied 9 fixes from Codex GPT-5.5 review. Bug fixes (preflight-architect orphan, observed-cost labeling, chain-start verb clarity), structural (FIX-ID glossary, badge_emoji to system-level, v6 SHA pin, L8 client surface expanded), and strategic (Claude Design integration stub). Pre-patch v7 SHA: superseded inline. Audit gate 59/59 PASS post-patch.
+
+Signed,
+**Claude Opus 4.7 (1M context)** · `CLAUDE-OPUS-4-7-2026-05-13-COREV7-PATCH-7.1`
+</pre></main><!--$--><!--/$--><script src="/_next/static/chunks/0y8479y7usk2g.js" id="_R_" async=""></script><script>(self.__next_f=self.__next_f||[]).push([0])</script><script>self.__next_f.push([1,"1:\"$Sreact.fragment\"\n2:I[87172,[\"/_next/static/chunks/0eo53vsr6vl5l.js\"],\"default\"]\n3:I[12888,[\"/_next/static/chunks/0eo53vsr6vl5l.js\"],\"default\"]\n7:I[59145,[\"/_next/static/chunks/0eo53vsr6vl5l.js\"],\"default\",1]\n4:Tb00f,"])</script><script>self.__next_f.push([1,"# GLAMMBOX CORE v7 — AI-to-AI Tech Spec\n\n**Type:** dense machine-loadable. No narrative. No marketing voice. Every claim cites a file path, invariant ID, or live verification command.\n**Version:** 7.0 · **Date:** 2026-05-12 · **Author:** Claude Opus 4.7 (1M context)\n**Companion:** `ref/glammbox-corev5.md` (human-readable v5), `ref/glammbox-corev6.md` (prior AI-to-AI v6 — superseded).\n**Authority:** when v7 disagrees with v6, v7 wins. When either disagrees with `tmp/verified-facts.json`, that wins. When verified-facts disagrees with live runtime, run `scripts/integrity/audit.py --gate` to reconcile.\n**Loader contract:** read once, cache. Section IDs stable: `[L0]..[L9] + [APPENDIX-A..G]`.\n**Eval contract:** sections include `eval_probe` blocks — concrete commands a peer model can run to verify each claim. Hallucination detection via INV-55.\n\n---\n\n## [SPEC_META]\n\n```yaml\nspec_meta:\n  classification: \"private_operator_spec\"\n  external_sharing: \"prohibited_without_redaction\"\n  generator: \"manual (Claude Opus 4.7, after exhaustive flaw audit)\"\n  generated_at: \"2026-05-12T23:50:00-04:00\"\n  openclaw_version: \"2026.5.7\"\n  workspace_root: \"/home/austi/.openclaw/workspace\"\n  config_root: \"/home/austi/.openclaw\"\n  intended_consumers:\n    - \"anthropic/claude-opus-4-7\"\n    - \"anthropic/claude-sonnet-4-6\"\n    - \"openai-codex/gpt-5.5\"\n    - \"xai/grok-4.3\"\n    - \"google/gemini-3.1-pro-preview\"\n  truth_hierarchy_on_disagreement:\n    1: \"tmp/verified-facts.json (runtime cache; updated by audit.py)\"\n    2: \"~/.openclaw/openclaw.json (live gateway config)\"\n    3: \"engine/model-routing.json (chain routing)\"\n    4: \"engine/dna/compact/main-compact.md (Director iron rules + anti-hall contract)\"\n    5: \"this file (ref/glammbox-corev7.md)\"\n  ai_to_ai_protocol_version: \"7.0\"\n  prior_versions: [\"v5 (2026-04-15)\", \"v6 (2026-05-04)\"]\n  prior_spec_sha:\n    # FIX-8 (codex review 2026-05-13): pin v6 hash so tamper-detection is possible.\n    v6_sha256: \"e82fe16d8695813f6a93bdd6287760d5e70b08b179d9fe9c969e60c2ba82240d\"\n    v6_file: \"ref/glammbox-corev6.md\"\n  changelog_from_v6:\n    structural:\n      - \"namespace collision fixed (brain layers now layer_1..layer_7, not L0..L9 collision)\"\n      - \"stage count contradiction cleared (0.5 + 1-7, deploy is stage 7)\"\n      - \"iron rules in DNA — 4 numbered + inline glosses in L7\"\n      - \"spec_meta block at top with truth_hierarchy + intended_consumers\"\n      - \"qdrant counts backed by eval_probes (no snapshot footgun)\"\n      - \"voice stack updated to xAI Grok Voice (was stale VibeVoice in v6)\"\n    new_capabilities:\n      - \"eval_probe blocks per section (peer-model self-verification)\"\n      - \"[L9] VERIFICATION RUN (10-command self-test for fresh model loaders)\"\n      - \"[APPENDIX-G] CROSS-MODEL EVAL HOOKS (confabulation red-flags taught at the spec level)\"\n      - \"MEMORY split (stable prefix / live tail) reflected in [L3] layer_5\"\n      - \"domain-loader regex + typo normalization in [L3] layer_4\"\n      - \"anti-hallucination contract enforcement in [L7]\"\n      - \"post-2026-05-12 flaw audit fixes (FL1-FL10) tabulated in [APPENDIX-D]\"\n```\n\n---\n\n## [L0] IDENTITY + HARDWARE + STACK\n\n```yaml\noperator:\n  name: Pat\n  age: 53\n  locale: Quebec (Drummondville)\n  language: English with agents · French with wife Stéphanie · bilingual FR+EN on client sites (Quebec law)\n  channel_primary: telegram (chat_id 8556820363)\n  channel_voice: xAI Grok Voice realtime (voice_id=leo) — on-demand only\n  bot: \"@Elon_a_drum_bot\"\n\nhardware:\n  os: \"WSL2 Ubuntu on Linux 6.6.114.1-microsoft-standard-WSL2 x64\"\n  node_runtime: \"node 22.22.1\"\n  gpu: \"NVIDIA RTX 3080 (10 GB VRAM)\"\n  storage_local: \"~/.openclaw (config) + ~/.openclaw/workspace (knowledge)\"\n  storage_planned: \"2 TB SSD (incoming, per Pat memory project_ops_intel)\"\n\nstack:\n  runtime: \"OpenClaw 2026.5.7\"\n  gateway:\n    bind: \"ws://127.0.0.1:18789 (loopback only)\"\n    pid: 1103876\n    service: \"systemd --user openclaw-gateway\"\n    health_probe: \"openclaw status (Gateway service line)\"\n  brain:\n    qdrant: \"http://localhost:6333 (4 collections: knowledge=93k, code=10k, memory=4.6k, hall-of-fame=15)\"\n    neo4j: \"http://localhost:7474 (entity-relationship graph)\"\n    ollama: \"local (mistral-nemo:12b, gemma3:4b, nomic-embed-text)\"\n  build:\n    framework: \"Next.js 16 + Tailwind v4 + Shadcn/UI\"\n    motion: \"GSAP + Lenis (smooth scroll) + ScrollTrigger\"\n    deploy: \"Vercel (scope blade-claw)\"\n    npm_only: true\n  voice:\n    tts: \"xAI Grok Voice realtime (voice_id=leo) via local proxy on :8766\"\n    proxy_file: \"scripts/voice/chatterbox-server.py (legacy filename; routes to xAI)\"\n    stt: \"Whisper large-v3-turbo (via OpenClaw Telegram plugin)\"\n    auto_fire: false  # voice on demand only\n  # FIX-7 (codex review 2026-05-13): system-wide badge constant. Any agent\n  # emitting a Telegram message uses the family badge of the live chair.\n  badge_emoji_by_provider:\n    anthropic:    \"🧠\"\n    xai:          \"🔥\"\n    openai:       \"✨\"\n    openai-codex: \"✨\"\n    google:       \"🍌\"\n    ollama:       \"🦙\"\n  badge_rule: \"First char of every reply = live chair badge. ONE per reply. ☯️ (Pat) and 👑 (Opus) are NOT chair badges.\"\n\neval_probe:\n  - \"openclaw status   # confirms version, gateway pid, agents count\"\n  - \"curl http://localhost:6333/collections   # confirms Qdrant green\"\n  - \"curl http://localhost:7474   # confirms Neo4j responsive\"\n  - \"ls -la /home/austi/.openclaw/openclaw.json   # confirms config exists\"\n```\n\n---\n\n## [L1] AGENT REGISTRY (10 agents · post-J8 trim 2026-05-12)\n\n```yaml\nagents:\n  - id: main\n    role: \"Director / Jarvis chair / orchestrator\"\n    primary_model: \"openai-codex/gpt-5.5 (via Codex OAuth, $0 incremental)\"\n    fallbacks: [openai/gpt-5.5, anthropic/claude-sonnet-4-6, anthropic/claude-opus-4-7, xai/grok-4.3, xai/grok-4.20-0309-non-reasoning]\n    exec_security: full\n    chair: \"tier-1 only (Sonnet 4.6 / Grok 4.20 / Opus 4.7 / GPT 5.5)\"\n    # FIX-7 (codex review 2026-05-13): badge_emoji is a SYSTEM-wide constant, not\n    # per-agent. Promoted to [L0].stack.badge_emoji_by_provider.\n\n  - id: intel\n    role: \"chain stage 1 · research · X/social/competitor scanning\"\n    primary_model: \"xai/grok-4.3\"\n    fallbacks: [openai/gpt-5.5, google/gemini-3.1-pro-preview, anthropic/claude-sonnet-4-6, xai/grok-4.20-0309-non-reasoning]\n    exec_security: deny\n\n  - id: content\n    role: \"chain stage 2 · bilingual FR/EN copywriting\"\n    primary_model: \"openai/gpt-5.5\"\n    fallbacks: [google/gemini-3.1-pro-preview, xai/grok-4.20-0309-non-reasoning, anthropic/claude-sonnet-4-6]\n    exec_security: deny\n\n  - id: media\n    role: \"chain stage 3 · image prompts + image_generate\"\n    primary_model: \"openai/gpt-5.5\"\n    fallbacks: [anthropic/claude-sonnet-4-6, xai/grok-4.3]\n    exec_security: deny\n    image_chain:\n      primary: \"google/gemini-3.1-flash-image-preview (Nano Banana 2 · stable since 2026-05-12 flip)\"\n      fallback_1: \"google/gemini-3-pro-image-preview (Nano Banana Pro · capacity-constrained Preview tier)\"\n      fallback_2: \"xai/grok-imagine-image-pro\"\n\n  - id: vision-architect\n    role: \"chain stage 4 · design + page.tsx + globals.css + useAnimations.ts\"\n    primary_model: \"anthropic/claude-sonnet-4-6\"\n    fallbacks: [openai/gpt-5.5, anthropic/claude-opus-4-7, xai/grok-4.3, google/gemini-3.1-pro-preview]\n    exec_security: deny\n\n  - id: code-surgeon\n    role: \"chain stage 5 · TypeScript syntax fixes only (never redesign)\"\n    primary_model: \"openai/gpt-5.5\"\n    fallbacks: [anthropic/claude-opus-4-7, anthropic/claude-sonnet-4-6, xai/grok-4.3]\n    exec_security: full   # needs tsc/npm build\n\n  - id: validator\n    role: \"chain stage 6 · code QA + visual scoring (codex visual)\"\n    primary_model: \"openai/gpt-5.5\"\n    fallbacks: [anthropic/claude-sonnet-4-6, google/gemini-3.1-pro-preview, xai/grok-4.3, anthropic/claude-opus-4-7]\n    exec_security: deny\n    threshold: \"\u003e= 7.0/10 PASS · \u003c 7.0 FAIL\"\n\n  - id: design-reviser\n    role: \"fix-iter visual reviser (post-validator, before re-evaluation)\"\n    primary_model: \"anthropic/claude-opus-4-7\"\n    fallbacks: [anthropic/claude-sonnet-4-6, openai/gpt-5.5, xai/grok-4.3]\n    dispatch: \"claude_max OAuth shim (NOT openclaw agent CLI) — Studio chain calls _call_design_agent → _call_claude_max\"\n    visual_fed: true\n    images_attached: 6  # desktop full + mobile full + 4 desktop scroll frames\n\n  - id: mechanic\n    role: \"system maintenance · crons · file ops\"\n    primary_model: \"xai/grok-4.20-0309-non-reasoning\"\n    fallbacks: [openai/gpt-5.5, anthropic/claude-sonnet-4-6]\n    exec_security: \"safe-bins (allowlist of bash, python3, curl, grep, find, ls, cat, head, tail, wc, awk, sed, chmod, mkdir, mv, cp, rm, git, systemctl, journalctl, docker, ollama, jq)\"\n\n  - id: ollama\n    role: \"offline-survival fallback (sandboxed)\"\n    primary_model: \"ollama/mistral-nemo:12b\"\n    fallbacks: [xai/grok-4.20-0309-non-reasoning, anthropic/claude-sonnet-4-6]\n    sandbox: { mode: \"all\" }   # S2 fix 2026-05-12: small model can't escape\n    tools: [read, message]      # no web, no mutate, no spawn\n\nparked_agents:\n  - id: optimizer\n    parked_at: \"2026-05-12 (J8 trim)\"\n    replacement: \"validator covers SEO/perf/a11y\"\n  - id: grok\n    parked_at: \"2026-05-12\"\n    replacement: \"intel (which uses xai/grok-4.3)\"\n  - id: gemini\n    parked_at: \"2026-05-12\"\n    replacement: \"_call_gemini_visual() in scripts/studio/studio_run.py directly\"\n  - id: opus\n    parked_at: \"2026-05-12\"\n    replacement: \"claude_max OAuth shim (scripts/specialists/claude_max.py)\"\n\neval_probe:\n  - \"openclaw status   # 'Agents: 10' line\"\n  - \"python3 -c \\\"import json; d=json.load(open('/home/austi/.openclaw/openclaw.json')); print(len(d['agents']['list']))\\\"  # returns 10\"\n```\n\n---\n\n## [L2] CHAIN (Studio · `scripts/studio/studio_run.py`)\n\n```yaml\nchain:\n  version: \"v2.3.0 with preflight SHA gate\"\n  entry_point: \"python3 scripts/studio/studio_run.py run \u003cslug\u003e --force\"\n  stages:\n    # FIX-1 (codex review 2026-05-13): stage 0.5 was orphaned in v7 — listed as\n    # \"preflight-architect\" but no such agent in registry. It's a SCRIPT, not\n    # an agent. Studio runs it before stage 1; output loaded by _load_architect_contract.\n    \"0.5\": \"preflight-architect SCRIPT (scripts/chain/preflight-architect.py · writes tmp/preflight-architect-\u003cslug\u003e-*.md · sets required_patterns + forbidden_patterns + pat_preview_required for the rest of the chain). NOT an agent.\"\n    1:     \"intel agent (Grok 4.3 primary + Perplexity in parallel)\"\n    2:     \"content agent (GPT-5.5 bilingual FR/EN copy)\"\n    3:     \"media agent → openclaw capability image generate (Nano Banana 2 primary, fallback chain in _call_image_generate)\"\n    4:     \"vision-architect agent (Sonnet 4.6 design + code generation)\"\n    5:     \"code-surgeon agent (GPT-5.5 TypeScript-only fixes)\"\n    6:     \"validator agent + _call_codex_visual (6-image multimodal critique)\"\n    7:     \"deploy SCRIPT (scripts/deploy.sh via Vercel)\"\n\n  event_verbs:\n    stage-artifact-ok: \"artifact exists at stage 1-5 (NOT a quality claim)\"\n    stage-quality-ok:  \"validator score \u003e= 7.0 (only stage 6)\"\n    stage-pass:        \"DEPRECATED — was conflating artifact existence with quality\"\n    deploy-blocked:    \"validator \u003c 7.0 OR Pat-eye preview rejected\"\n    chain-complete:    \"stage 7 deploy receipt received\"\n\n  fix_loop:\n    default_max_iters: 3   # bumped from 1 on 2026-05-11 after visual-fed reviser shipped\n    regression_guard:\n      enabled: true\n      threshold: 0.1       # if iter N+1 score \u003c (best_score - 0.1), abort + restore best stage-4 artifact\n    flat_score_guard:\n      enabled: true\n      threshold: 0.1       # 2 consecutive iters within ±0.1 → abort\n    fix_agent: \"design-reviser (Opus 4.7 via claude_max OAuth)\"\n    images_to_reviser: 6   # desktop full + mobile full + 4 desktop scroll frames\n\n  visual_validator:\n    primary: \"_call_codex_visual (Codex CLI 0.130+ with --image flags, GPT-5.5 vision, $0 OAuth)\"\n    fallback: \"_call_gemini_visual (gemini-2.5-pro multimodal via openclaw capability)\"\n    text_only_backstop: \"_call_claude_max (Opus, text-only, when both visual paths fail)\"\n    images_captured:\n      - desktop_full_page: \"1440x\u003cheight\u003e\"\n      - mobile_full_page:  \"390x844\"\n      - desktop_scroll_frames: \"1440x900 @ 0% / 33% / 66% / 100%\"\n      - mobile_scroll_frames:  \"390x844 @ 0% / 33% / 66% / 100%\"\n    motion_capture: \"WebM video of desktop scroll + ScrollTrigger inventory JSON\"\n\n  # FIX-2 (codex review 2026-05-13): the entries below are OBSERVED EXAMPLES,\n  # NOT canonical spec contracts. A loader reading these in 30 days must not\n  # treat the dollar figures as guaranteed costs. Live cost-of-record source:\n  # tmp/chain-events.jsonl + per-run stage trace `cost_usd` fields.\n  observed_examples_as_of: \"2026-05-12 (illustrative; subject to provider pricing changes)\"\n  observed_examples:\n    maison_glammcakes_2026_05_11:\n      base_chain: \"$0.30-0.85\"\n      fix_iter_1: \"$1.16 (Opus 4.7 + 6 images)\"\n      fix_iter_2: \"$1.07\"\n      lift_pattern: \"+1.67 → +1.33 (cumulative +3.0)\"\n    elektrik_x_2026_05_12:\n      base_chain: \"~$0.85\"\n      fix_iter_1: \"$0.95 (regression — -0.33 score)\"\n      regression_aborted: true\n      finding: \"visual-fed lift is probabilistic, not deterministic\"\n\neval_probe:\n  - \"grep -E 'def stage_[0-9_]+_real|stage-artifact-ok|max_fix_iterations' scripts/studio/studio_run.py | head -20\"\n  - \"ls tmp/chain-events.jsonl   # presence confirms chain telemetry alive\"\n  - \"tail -1 tmp/chain-events.jsonl | python3 -m json.tool\"\n```\n\n---\n\n## [L3] BRAIN ARCHITECTURE (post-2026-05-12 flaw audit)\n\n```yaml\nbrain_layers:\n  layer_1_vector:\n    store: \"Qdrant\"\n    collections:\n      knowledge:    { points: 93424, primary_use: \"documents + facts\" }\n      code:         { points: 9972,  primary_use: \"scripts + DNA + specs\" }\n      memory:       { points: 4628,  primary_use: \"daily logs + dreams\" }\n      hall-of-fame: { points: 15,    primary_use: \"approved high-confidence facts\" }\n    embedding_model: \"nomic-embed-text (local, free)\"\n\n  layer_2_graph:\n    store: \"Neo4j\"\n    schema: \"ref/brain-schema.md\"\n    entity_types: [\"Person\", \"Place\", \"Event\", \"Fact\", \"Project\", \"Decision\"]\n    relationship_types: [\"WORKS_ON\", \"MENTIONS\", \"INTERESTED_IN\", \"CONTEXT\", \"DECIDED\"]\n    f11_filter: \"stop-words removed before keyword match (no generic Pat-WORKS_ON triples)\"\n\n  layer_3_canonical_fallback:\n    file: \"scripts/brain/unified-search.py\"\n    function: \"apply_canonical_fallback\"\n    behavior: \"when vector search returns weak hits (top_score \u003c 0.50), inject curated source paths\"\n    f3_confidence_gating: \"scores 0.55-0.95 by keyword density (was blanket 1.0 → confabulation ammo)\"\n    fallback_classes:\n      - pat_life:        [\"pat-life-profile.md\", \"brain/capsules/pat-*.md (5)\"]\n      - system_fact:     [\"tmp/verified-facts.json\"]\n      - model_routing:   [\"openclaw.json\", \"engine/model-routing.json\"]\n      - agent_behavior:  [\"SOUL.md\", \"CLAUDE.md\", \"engine/dna/compact/main-compact.md\", \"AGENTS.md\"]\n      - websites:        [\"clients/\u003cslug\u003e/PROJECT.md + V*-CONTEXT.md\"]\n      # F9 additions 2026-05-12:\n      - domain_packs:    [\"memory/_domains/*.md (7)\"]\n      - fresh_reports:   [\"cowork/FOUNDATION-* + JARVIS-* + IMPLEMENTATION-* + naming\"]\n      - pat_facts_json:  [\"brain/mind/pat-model.json\"]\n\n  layer_4_domain_loader:\n    file: \"scripts/jarvis/domain-loader.py\"\n    function: \"topic-detect → lazy-load curated pack\"\n    domains:\n      - fishing:        \"memory/_domains/fishing.md\"\n      - family:         \"memory/_domains/family.md\"\n      - studio:         \"memory/_domains/studio.md\"\n      - system:         \"memory/_domains/system.md\"\n      - health:         \"memory/_domains/health.md\"\n      - stephanie-msk:  \"memory/_domains/stephanie-msk.md (privacy-fenced)\"\n      - quebec-legal:   \"memory/_domains/quebec-legal.md\"\n    typo_normalization:  # F6 2026-05-12\n      stefani → stéphanie\n      muski → muskie\n      garmen → garmin\n      saint pyer → saint-pierre\n      appat du norde → appât du nord\n      prince craft → princecraft\n      ch[ou]s → chu sherbrooke\n    f8_priority: \"domain packs prepended to unified-search results at score=0.99 (always lead vectors)\"\n\n  layer_5_memory_files:\n    stable_prefix:\n      file: \"MEMORY.md\"\n      cache_behavior: \"hash STABLE — only changes on operator edit. Prompt cache hits.\"\n    dynamic_tail:\n      file: \"MEMORY-LIVE.md\"\n      writers: [\"scripts/brain/live-context.py (5-min cron)\", \"scripts/brain/inbound-brain-hook.py (per inbound)\"]\n      f1_fix: \"live-context.py preserves DOMAIN PACKS + LAST BRAIN SEARCH sections from hook\"\n    daily_logs: \"memory/2026-*.md\"\n    session_summaries: \"memory/session-summaries/YYYY-MM-DD.md (FL9 2026-05-12)\"\n\n  layer_6_provenance:\n    helper: \"scripts/brain/memory-write.py (MemCubes-style metadata)\"\n    log: \"memory/_provenance.jsonl\"\n    enforcement: \"INV-55 (brain-receipt-claim discipline)\"\n    receipt_id_format: \"brain-receipt-YYYYMMDD-HHMMSS-3hex\"\n\n  layer_7_staleness:\n    tagger: \"scripts/brain/staleness-tag.py\"\n    output: \"memory/_staleness-index.json\"\n    lanes: { hot: \"\u003c7d\", warm: \"7-30d\", archive: \"\u003e30d\" }\n    f4_scan_roots: [\"memory/\", \"brain/mind/dreams/\", \"brain/mind/deep-dreams/\", \"brain/mind/inner-voice/\", \"brain/departments/\", \"cowork/\"]\n    counts_2026_05_12: { hot: 121, warm: 363, archive: 350 }\n\neval_probe:\n  - \"python3 scripts/brain/unified-search.py 'Pat age' --limit 3 --no-receipt   # should hit pat-life-profile or capsule\"\n  - \"python3 scripts/jarvis/domain-loader.py 'muski lac saint pyer' --full   # typo-normalized fishing pack load\"\n  - \"python3 scripts/integrity/brain-ingest-audit.py   # weekly gap detector\"\n```\n\n---\n\n## [L4] INGESTION (feed-all.py + hooks)\n\n```yaml\ningestion_engine:\n  file: \"scripts/brain/feed-all.py\"\n  cron: \"20 3 * * * America/Toronto (FL2 2026-05-12 · was missing, now exists)\"\n  state_file: \"tmp/brain-feed-all-state.json (SHA256 per path)\"\n  change_detection: \"file SHA256 vs state file\"\n\nscan_paths:\n  knowledge_collection:\n    - \"brain/departments/{craft,market,world,life,operations,laws,school,family,health,finance-personal}/knowledge/**/*.md\"\n    - \"CLAUDE.md, SOUL.md, DECISIONS.md, USER.md, IDENTITY.md, AGENTS.md (FL5 2026-05-12)\"\n    - \"memory/pat-life-profile.md\"\n    - \"brain/capsules/pat-{core,family,business,fishing,web-style}.md\"\n    - \"ref/*.md, clients/**/*.md, docs/**/*.md\"\n    - \"memory/nomad-brain/**/*.md\"\n    - \"tmp/{brief-*.md, director-*.md, intel-*.json, content-*.json}\"\n    - \"cowork/*.md\"\n    - \"style-research/**/*.md\"\n    - \"brain/mind/episodes/*.json\"\n    # FL1-FL6 additions 2026-05-12:\n    - \"memory/_domains/*.md (7 packs)\"\n    - \"memory/oura-today.md\"\n    - \"memory/family/stephanie/msk-weekly/*.md\"\n    - \"agents/*/AGENTS.md (per-agent chain-mode preamble)\"\n    - \"memory/session-summaries/*.md (FL9)\"\n\n  code_collection:\n    - \"components/library/*.md, engine/dna/*.md, engine/dna/compact/*.md\"\n    - \"specs/**/*.md, data/genomes/*.json\"\n\n  memory_collection:\n    - \"memory/2026-*.md (daily logs)\"\n    - \"brain/mind/dreams/*.md, brain/mind/deep-dreams/*.md, brain/mind/inner-voice/**/*.md\"\n    - \"data/dreams/*.md\"\n\nhooks:\n  inbound_brain_hook:\n    file: \"scripts/brain/inbound-brain-hook.py\"\n    trigger: \"on every inbound Telegram message\"\n    writes: \"MEMORY-LIVE.md ## LAST BRAIN SEARCH + ## DOMAIN PACKS\"\n    domain_loader_integration: true   # FL/J2 2026-05-11\n\n  live_context:\n    file: \"scripts/brain/live-context.py\"\n    cron: \"every 5 minutes (kind=every, every: 300000ms)\"\n    writes: \"MEMORY-LIVE.md LIVE CONTEXT block\"\n    f1_preserves: [\"## LAST BRAIN SEARCH\", \"## DOMAIN PACKS\"]\n\nprivacy_fence:\n  files_excluded_from_ingestion:\n    - \"memory/family/stephanie/private/*\"   # Stéphanie's specific medical info\n    - \"brain/mind/brain-gate-logs/*\"        # receipt log volume\n    - \".env\"                                # secrets\n    - \"credentials/*\"                       # Telegram tokens etc\n\neval_probe:\n  - \"python3 scripts/integrity/brain-ingest-audit.py --by-dir   # surfaces every uncovered file\"\n  - \"python3 scripts/brain/feed-all.py --dry-run   # what would be ingested next\"\n```\n\n---\n\n## [L5] CRONS (13 enabled · post-2026-05-12 additions)\n\n```yaml\ncrons_by_schedule:\n  every_30m:\n    - \"GLAMMBOX Resurrector\"\n  every_6h:\n    - \"Proactive Initiative Engine\"\n  \"0 2 * * *\":\n    - \"Muskie St-Lawrence Intel — World/Fishing → brain/departments/world/knowledge/fishing/\"\n  \"0 3 * * *\":\n    - \"Memory Dreaming Promotion\"\n  \"20 3 * * *\":\n    - \"Nightly Brain Feed-All (FL2 2026-05-12)\"\n  \"30 6 * * *\":\n    - \"Morning Anticipation Brief v3 → multiple brain/ + pat-model + memory/nomad-brain/msk-disease-research.md\"\n  \"45 6 * * *\":\n    - \"Oura Daily Health Fetch (FL2-pre · oura-daily-pipeline.sh wrapper)\"\n  \"0 9 * * *\":\n    - \"Daily OpenClaw Intel Report (FL7 2026-05-12 · now saves to brain/departments/operations/knowledge/systems/daily-openclaw-intel-YYYY-MM-DD.md)\"\n  \"0 23 * * *\":\n    - \"Nightly Dual-Source Intel → brain/departments/world/knowledge/news/intel-light-scan-YYYY-MM-DD.md\"\n  \"50 23 * * *\":\n    - \"Daily Session Summary (FL9 2026-05-12 · digest chats → memory/session-summaries/YYYY-MM-DD.md)\"\n  \"0 1 * * 1\":\n    - \"Designer Trend Pulse (writes engine/dna/designer-trend-current.md → feed-all scans engine/dna/*)\"\n  \"0 4 * * 0\":\n    - \"Weekly Deep Dream → brain/mind/deep-dreams/visions.json\"\n  \"0 5 * * 0\":\n    - \"Weekly Integrity Soak (X2 2026-05-11 · audit.py --weekly forensic+hygiene)\"\n  \"0 6 * * 0\":\n    - \"Weekly Brain Ingest Audit (FL10 2026-05-12 · alerts on un-indexed files)\"\n\neval_probe:\n  - \"openclaw cron list   # confirms 13 enabled\"\n  - \"python3 scripts/jarvis/cron-truth-audit.py --days 3   # last 3 days of runs per cron\"\n```\n\n---\n\n## [L6] INTEGRITY (audit.py + INVs)\n\n```yaml\naudit:\n  entry_point: \"python3 scripts/integrity/audit.py [--gate|--full|--core|--forensic|--hygiene|--weekly]\"\n  lanes:\n    core:     \"24 invariants · daily startup gate · MUST PASS for any chain run\"\n    forensic: \"18 invariants · soft severity · scans for claim-receipt drift, banned-route attempts\"\n    hygiene:  \"12 invariants · weekly · stale spec, model health, source-truth metadata\"\n    weekly:   \"forensic + hygiene combined (X2 2026-05-11)\"\n  gate_status: \"59/59 PASS as of 2026-05-12 (sustained across foundation + flaw audit)\"\n\nkey_invariants:\n  INV-01:  \"openclaw.json ↔ model-routing.json sync (agent primary + fallbacks)\"\n  INV-15:  \"tool-allowlist.json must list all active agents\"\n  INV-17:  \"openclaw.json agents[].tools.alsoAllow matches allowlist\"\n  INV-18:  \"openclaw.json schema valid\"\n  INV-19:  \"claim-receipt discipline (forensic; surfaces high-risk confabulations)\"\n  INV-22:  \"preflight SHA gate before chain spawns\"\n  INV-32:  \"invariants.py self-SHA checksum (tamper detection)\"\n  INV-39:  \"per-agent AGENTS.md HARD-CLOSED v2 preamble\"\n  INV-52:  \"cross-client design-file isolation (no SHA collision)\"\n  INV-54:  \"image_generate prompt:str required\"\n  INV-55:  \"brain-receipt-claim discipline (Law #1 enforcement)\"\n  INV-56:  \"banned-model-route discipline\"\n  INV-57:  \"corev6/corev7 spec freshness (hygiene)\"\n  INV-60:  \"current-truth per-client validation\"\n  INV-61:  \"task-envelope discipline (TASK_ACK on chain handoffs)\"\n\nsli_gates:\n  MS-8: \"memory canonical fallback in unified-search.py — blocks 'I don't know' before fallback fires\"\n  WS-1: \"website-preflight.py exit 0 required for 'done' claim\"\n  WS-2: \"website-coverage check\"\n  WS-3: \"website-vision-review (codex visual)\"\n\neval_probe:\n  - \"python3 scripts/integrity/audit.py --gate   # exit 0 = 59/59 PASS\"\n  - \"python3 scripts/integrity/audit.py --weekly | tail -3   # forensic + hygiene summary\"\n```\n\n---\n\n## [L7] ANTI-HALLUCINATION CONTRACT (DNA · auto-loaded every Director turn)\n\n```yaml\ncontract_file: \"engine/dna/compact/main-compact.md\"\nborn: \"2026-05-11 (after 6-hour fabricated-success Telegram session)\"\nloaded_per_turn: true\nrules:\n  1: \"Verify-before-claim model swap. Never say 'X set as main' without running 'openclaw models' and reading 'Default:' line. Refuse invented model IDs ('Goldex 5.5' etc).\"\n  2: \"No fake MEDIA:./ audio syntax. To deliver audio: write real mp3/ogg to disk → curl POST /sendVoice. If TTS broken and no file written, say so.\"\n  3: \"Verify-before-claim chain stage. Never say 'Stage N complete' without reading tmp/chain-events.jsonl and confirming PASS verdict.\"\n  4: \"Receipts not boilerplate. Cite output / path / fact ID — never 'Confirmed/Ready/Done'. Surface real errors, don't smooth over.\"\n\nenforcement:\n  INV-19: \"answer-citation discipline (forensic scan for confabulations)\"\n  INV-55: \"brain-receipt-claim discipline (every fact-claim needs a fresh receipt)\"\n  brain_first_sentinel: \"scripts/integrity/brain-first-sentinel.py (silent on healthy; banner on real failure)\"\n```\n\n---\n\n## [L8] DELIVERABLES + CALENDAR\n\n```yaml\nactive_paid_client:\n  slug: appat-du-nord\n  version: v26\n  type: \"Quebec fishing intelligence platform (muskie season)\"\n  deadline: \"2026-06-15 (muskie season opener)\"\n  context: \"clients/appat-du-nord/V26-CONTEXT.md\"\n  brand_aesthetic: \"dark-luxury hunting/fishing (THIS brand only — not system-wide)\"\n  language: \"FR-first + EN second (Quebec law)\"\n  status_2026_05_13: \"Pat directive — no Appât work until Saturday. Foundation must be 100% before.\"\n\n# FIX-6 (codex review 2026-05-13): L8 was thin. Adding the rest of the\n# business surface so a loader gets full deliverables/calendar context.\nother_clients_on_disk:\n  - slug: mossa-kusamono\n    type: \"Stéphanie's beauty brand (plants, flowers, botanical care)\"\n    status: \"v4.11 approved (live; not currently in active rebuild)\"\n    context: \"clients/mossa-kusamono/V4.4-CONTEXT.md\"\n  - slug: glammbox-core\n    type: \"GLAMMBOX brand site (Pat's own portfolio)\"\n    status: \"v3 baseline; not in active rebuild\"\n    context: \"clients/glammbox-core/v3-brief.md\"\n  - slug: fred-ai-school\n    type: \"AI school client / chain regression baseline (used to test chain stability without burning paid client cycles)\"\n    context: \"clients/fred-ai-school/ (+ fred-ai-school-v2/)\"\n  - slug: nord-roasters\n    type: \"Coffee roaster (chain candidate; not yet built)\"\n  - slug: oslo-bikes\n    type: \"Race-spec bicycle (chain candidate; not yet built)\"\n  - slug: qsound\n    type: \"3-liquid-section concept (chain candidate)\"\n  - slug: barque-noire\n    type: \"(legacy client; no brief on disk currently)\"\n  - slug: control-room\n    type: \"(operational test slug)\"\n  - slug: louigi\n    type: \"(legacy chain-test slug — historic 3 runs at 5/6/6 Pat-eye)\"\n\nstrategic_paths:\n  primary_revenue:\n    target: \"$1M before age 60 (7-year horizon · $114k/year)\"\n    near_term: \"Appât du Nord v26 launch June 15 2026\"\n    medium_term: \"Stéphanie Mossä Kusamono revival + additional Quebec/Drummondville clients\"\n  long_term_2030:\n    framework_sales: \"Status: NOT YET FORMALIZED. Surface candidate paths only — exploratory.\"\n    note: \"Pat has mentioned 'package the framework for sale' style ideation but no spec/deck/sales motion exists yet. Treat as 'future option' until Pat writes a spec.\"\n\n  # FIX-9 (codex review 2026-05-13): Claude Design integration stub.\n  # Pat directive 'use Claude Design as upstream design-truth' surfaced in\n  # late conversations but the API/integration does not yet exist as a\n  # spec'd stage. Locking the INTENT in writing so future v8 has the\n  # placeholder to fill.\n  claude_design_integration:\n    status: \"manual_only · operator references Claude Design output by hand\"\n    planned_stage: \"stage 0.7 input — design-system tokens injected into preflight-architect contract before vision-architect spawns\"\n    api_status: \"no integration code yet\"\n    blocker: \"Anthropic Claude Design API surface not yet shipped (as of 2026-05-13)\"\n    interim: \"vision-architect prompt cites brain/references/KEY-INTEL.md (10 design rules) + design-pattern skills (premium-portfolio-curation, atelier-section-pattern, etc)\"\n\noperator_goals:\n  primary: \"$1M before age 60 (7-year horizon = $114k/year revenue target)\"\n  daily_priorities: \"health \u003e fishing \u003e Stéphanie \u003e websites \u003e learning\"\n  succession: \"Stéphanie inherits the system if anything happens to Pat. Full runbook at brain/departments/operations/PRIVATE-succession-runbook.md\"\n\nstephanie_msk_lane:\n  diagnosis: \"MSK / Medullary Sponge Kidney / Cacchi-Ricci\"\n  hospital: \"CHU Sherbrooke\"\n  doctor: \"Dr. Le Gabriel (urology)\"\n  curator_script: \"scripts/family/msk-curator.py (Phase 0 live since 2026-04-28)\"\n  weekly_brief_path: \"memory/family/stephanie/msk-weekly/YYYY-MM-DD.md (in feed-all FL4)\"\n  delivery_language: \"French only when targeted at Stéphanie\"\n  privacy_fence: \"memory/family/stephanie/private/* NEVER indexed\"\n\neval_probe:\n  - \"cat clients/appat-du-nord/V26-CONTEXT.md   # active client context\"\n  - \"ls memory/family/stephanie/msk-weekly/   # MSK weekly briefs\"\n```\n\n---\n\n## [L9] VERIFICATION RUN (peer model self-test)\n\nA peer model loading this spec should run:\n\n```bash\n# 1. Confirm spec version\ngrep \"^# GLAMMBOX CORE v7\" ref/glammbox-corev7.md\n# expect: line 1 match\n\n# 2. Verify runtime matches spec\npython3 scripts/integrity/audit.py --gate\n# expect: GATE OK — 59 invariants checked\n\n# 3. Verify all 10 agents alive\nopenclaw status | grep -E \"^Agents\"\n# expect: 10\n\n# 4. Confirm brain layer healthy\ncurl -s http://localhost:6333/collections | python3 -c \"import json,sys; d=json.load(sys.stdin); print('OK' if d.get('result',{}).get('collections') else 'FAIL')\"\n# expect: OK\n\n# 5. Confirm domain loader operational\npython3 scripts/jarvis/domain-loader.py \"Lac Saint-Pierre muskie\"\n# expect: matched domains: ['fishing'] + pack chars \u003e 0\n\n# 6. Confirm anti-hallucination contract loaded in DNA\ngrep -c \"ANTI-HALLUCINATION CONTRACT\" engine/dna/compact/main-compact.md\n# expect: 1\n\n# 7. Confirm no critical security warnings\nopenclaw status --deep 2\u003e\u00261 | grep CRITICAL\n# expect: empty output\n\n# 8. Confirm feed-all state captures new paths (FL1-FL6)\npython3 -c \"\nimport json\ns=json.load(open('tmp/brain-feed-all-state.json'))\nok = all(any(k.startswith(p) for k in s) for p in ['memory/_domains/','agents/','memory/session-summaries/'])\nprint('FEED-ALL-COVERS-ALL-FL-PATHS:', ok)\"\n# expect: True\n\n# 9. Confirm INV-55 brain-receipt firing\npython3 scripts/integrity/brain-receipt-claim-audit.py --hours 24 | tail -1\n# expect: PASS — N fact-claim(s), M receipts indexed\n\n# 10. Confirm latest cowork docs ingested\npython3 scripts/brain/unified-search.py \"complete work list A-Z\" --limit 2 --no-receipt | python3 -c \"\nimport json,sys; raw=sys.stdin.read(); i=raw.find('{'); d=json.loads(raw[i:])\nprint('FRESH-DOC-INGESTED:', any('COMPLETE-WORK-LIST' in (v.get('path','')) for v in d.get('vectors',[])))\"\n# expect: FRESH-DOC-INGESTED: True (if 2026-05-12 feed-all ran)\n```\n\n---\n\n## [APPENDIX-A] EVENT VERBS (chain-events.jsonl)\n\n```yaml\nevent_types:\n  # FIX-3 (codex review 2026-05-13): chain-start verdict clarified — refers to\n  # brain-gate verdict (the only check that runs before stage 1), NOT a\n  # chain-quality claim. Reading \"PASS\" here only means \"Director was allowed\n  # to start the chain.\"\n  - chain-start:        \"brain-gate passed (chain initialization). verdict=PASS means: brain-gate cleared, NOT that chain quality is good.\"\n  - stage-artifact-ok:  \"stage 1-5 artifact written to tmp/stage-N-\u003cname\u003e-\u003cslug\u003e-v\u003cv\u003e.md (NOT a quality claim — artifact existence only)\"\n  - stage-fail:         \"stage hard-failed (e.g., Gemini 503 with no fallback exhausted)\"\n  - stage-quality-ok:   \"validator score \u003e= 7.0 (stage 6 only — this is a real quality claim)\"\n  - fix-loop INFLIGHT:  \"validator \u003c 7.0, firing design-reviser fix iter N\"\n  - fix-loop ABORTED:   \"regression guard or flat-score guard tripped\"\n  - deploy-blocked:     \"stage 7 skipped because validator never crossed 7.0\"\n  - chain-complete:     \"all stages done (may include deploy-blocked terminal — NOT a success claim by itself)\"\n```\n\n## [APPENDIX-A.1] FIX-ID GLOSSARY (FIX-Letter-Number references)\n\n```yaml\n# FIX-4 (codex review 2026-05-13): inline FIX-* references in this spec\n# decoded in one place. Date = when the fix shipped. Source-of-truth for\n# detail = COMPLETE-WORK-LIST-2026-05-11-TO-2026-05-12.md + JARVIS-* reports.\nfix_glossary:\n  F1:  \"live-context.py PRESERVES DOMAIN PACKS section (J2 race fix, 2026-05-12)\"\n  F2:  \"Nightly feed-all cron 20 3 * * * (was missing, 2026-05-12)\"\n  F3:  \"canonical_fallback confidence gating (was blanket score=1.0; now 0.55-0.95 by keyword density, 2026-05-12)\"\n  F4:  \"Staleness scan extended to brain/mind/dreams + departments + cowork (2026-05-12)\"\n  F5:  \"domain-loader --full CLI flag (debug visibility, 2026-05-12)\"\n  F6:  \"Voice-transcript typo normalization (14 substitutions in domain-loader, 2026-05-12)\"\n  F7:  \"domain-pack-sync-audit.py (detects CLAUDE.md ↔ domain pack drift, 2026-05-12)\"\n  F8:  \"Domain-pack-first recall in unified-search (packs score=0.99, lead vectors, 2026-05-12)\"\n  F9:  \"Canonical fallback paths expanded (+3 lanes: domain_packs / fresh_reports / pat_facts_json, 2026-05-12)\"\n  F10: \"memory-eval per-Q timing + [N/total] progress + SIGINT partial output (2026-05-12)\"\n  F11: \"Neo4j stop-word filter (no generic Pat-WORKS_ON triples for system queries, 2026-05-12)\"\n  FL1-FL6: \"feed-all scan paths added (domain packs, oura, MSK weekly, AGENTS root, per-agent AGENTS, session-summaries) — 2026-05-12 brain ingest audit\"\n  FL7: \"Daily OpenClaw Intel cron payload amended to save report to brain/ (2026-05-12)\"\n  FL8: \"Designer Trend Pulse verified already covered via engine/dna scan (2026-05-12)\"\n  FL9: \"session-summary-daily.py + daily 23:50 cron + tool-result/URL harvest (2026-05-12 evening)\"\n  FL10: \"brain-ingest-audit.py + weekly Sun 06:00 cron (closes 'always forgetting' meta-flaw, 2026-05-12)\"\n  M1:  \"MEMORY.md / MEMORY-LIVE.md split for cache stability (2026-05-11)\"\n  M2:  \"Oura pipeline rewritten as deterministic bash wrapper (2026-05-11)\"\n  M5:  \"memory-write.py provenance helper (MemCubes-style, 2026-05-11)\"\n  M6:  \"staleness-tag.py (hot/warm/archive lanes, 2026-05-11)\"\n  J2:  \"Domain lazy-loaders (regex topic detection, 7 packs, 2026-05-11)\"\n  J8:  \"Agent trim 14→10 (parked optimizer/grok/gemini/opus, 2026-05-11)\"\n  S1:  \"exec=deny on 12 safe agents (only main + mechanic retain full, 2026-05-11)\"\n  S2:  \"ollama tool-deny + sandbox.mode=all (2026-05-11 + 2026-05-12)\"\n  S3:  \"Telegram per-peer session scope (2026-05-11)\"\n  X1:  \"3 zombie crons retired (Hourly/Morning Block/Nightly Maintenance, 2026-05-11)\"\n  X2:  \"Weekly Integrity Soak cron (Sun 05:00, forensic+hygiene lanes, 2026-05-11)\"\n  X3:  \"Skill archive REVIEWED, archive DEFERRED (Karpathy verdict, 2026-05-11)\"\n  X4+J9: \"Bootstrap dedup (AGENTS 1211→440, SOUL/CLAUDE compressed, 2026-05-11)\"\n  C1:  \"Second-client visual-fed smoke (elektrik-x, 2026-05-12)\"\n  C4:  \"stage-pass event verb → stage-artifact-ok (2026-05-11)\"\n```\n\n---\n\n## [APPENDIX-B] BRAIN-RECEIPT FACT CLASSES (CLAUDE.md table)\n\n```yaml\nfact_classes_with_freshness:\n  personal_memory: \"5 min  (Pat / family / dog / Stéphanie / Lefebvre / Percheron)\"\n  client_state:    \"30 min (client briefs / version numbers / vercel state / chain-start-)\"\n  system_config:   \"1 hour (openclaw.json / model-routing / INV-XX / gateway / cron / plugin)\"\n  design_reference: \"24 hours (KEY-INTEL.md / brand IDs / palette / GSAP signature)\"\n  tool_op:         \"(no freshness required)\"\n```\n\n---\n\n## [APPENDIX-C] FAILURE MODES + PROVEN FIXES\n\n| Failure | Symptom | Root Cause | Fix |\n|---|---|---|---|\n| Stage-pass lied | \"PASS\" emitted on artifact existence, not quality | event verb conflated 2 meanings | C4 2026-05-12: rename → `stage-artifact-ok` |\n| Disappear-content bug | GSAP `opacity:0` ScrollTrigger never fires | text-only validator can't see rendered page | Visual-fed reviser (Opus 4.7 + 6 screenshots) born 2026-05-11 |\n| Cache instability | MEMORY.md rewritten every 5 min broke prompt cache | Single-file write target | M1 2026-05-11: split MEMORY.md (stable) / MEMORY-LIVE.md (dynamic) |\n| Domain context lost in 5 min | `live-context.py` overwrote `inbound-brain-hook.py` DOMAIN PACKS | full file rewrite, no merge | F1 2026-05-12: preserve sections |\n| Fresh cowork docs invisible | feed-all cron didn't exist (only docs claimed it did) | CLAUDE.md aspirational | F2 2026-05-12: real cron at 20 3 * * * |\n| Voice typo recall failure | \"stefani\"/\"muski\" returned 0 vectors | no fuzzy/phonetic layer | F6 2026-05-12: 14 normalize substitutions in domain-loader |\n| Gemini Pro image 503 | \"high demand\" UNAVAILABLE consistent since Feb 2026 | Preview-tier capacity (Google-side) | Image policy v2 flip — Nano Banana 2 primary |\n| Confabulation ammo | impossible queries returned canonical Pat-profile at score=1.0 | unconditional head-of-file fallback | F3 2026-05-12: confidence gating 0.55-0.95 by keyword density |\n| Chain orchestration blindness | Pat: \"you're like an idiot here vs PC\" | multi-subagent relay losing context | 2026-05-08: single-executor pattern, Director carries inline brief |\n| Visual-fed lift probabilistic | maison +3.0 vs elektrik-x -0.33 regression | Opus 4.7 design-iter variance | Regression guard auto-restores best stage-4 artifact |\n\n---\n\n## [APPENDIX-D] WORK-SESSION DELTA (2026-05-11 overnight → 2026-05-12 evening)\n\n\u003e **FIX-5 (codex review 2026-05-13):** this section catalogs *what shipped this work session* — it is NOT a v6→v7 spec changelog. For \"what's new in v7 vs v6\", see `spec_meta.changelog_from_v6` at the top of this file.\n\n```yaml\nshipped_2026_05_11_overnight:\n  count: 22\n  highlights:\n    - \"X1 cron retirement (3 zombies / 0 deliveries)\"\n    - \"S1 exec=deny on 12 safe agents\"\n    - \"S2 ollama tool-deny + sandbox.mode=all\"\n    - \"S3 Telegram per-peer isolation\"\n    - \"M1 MEMORY.md / MEMORY-LIVE.md split\"\n    - \"M2 Oura pipeline rewritten (deterministic bash wrapper)\"\n    - \"M5 memory-write.py (MemCubes provenance)\"\n    - \"M6 staleness-tag.py (hot/warm/archive lanes)\"\n    - \"C4 stage-pass → stage-artifact-ok rename\"\n    - \"Image policy v2 flip (Nano Banana 2 primary)\"\n    - \"X4+J9 bootstrap dedup (AGENTS 1211→440, SOUL+CLAUDE trimmed)\"\n    - \"J8 agent trim 14 → 10 (parked optimizer/grok/gemini/opus)\"\n    - \"Anti-hallucination contract in DNA\"\n    - \"Foundation reports + handoff for Codex\"\n\nshipped_2026_05_12_evening:\n  count: 11 (recall layer) + 10 (flaw audit fixes)\n  recall_layer:\n    - \"F1 live-context.py preserves DOMAIN PACKS (J2 race fix)\"\n    - \"F2 nightly feed-all cron (was missing)\"\n    - \"F3 canonical fallback confidence gating\"\n    - \"F4 staleness scan extended to dreams/departments/cowork\"\n    - \"F5 domain-loader --full CLI flag\"\n    - \"F6 voice typo normalization (14 substitutions)\"\n    - \"F7 CLAUDE.md ↔ domain-pack sync audit\"\n    - \"F8 domain-pack-first recall (packs lead at score=0.99)\"\n    - \"F9 canonical fallback paths expanded (+3 lanes)\"\n    - \"F10 memory-eval UX (progress + per-Q timing + SIGINT partial output)\"\n    - \"F11 Neo4j stop-word filter (no generic Pat-WORKS_ON triples)\"\n  flaw_audit:\n    - \"FL1-FL6 feed-all paths added (domain packs, AGENTS, Oura, MSK weekly, session-summaries)\"\n    - \"FL7 Daily OpenClaw Intel cron now saves to brain/\"\n    - \"FL9 session-summary-daily.py + cron (chats digest)\"\n    - \"FL10 brain-ingest-audit.py + weekly cron (closes 'always forgetting' meta-flaw)\"\n\ncron_count: \"13 enabled (was 10 at start of 2026-05-12 evening, +3 for FL2/FL9/FL10)\"\n```\n\n---\n\n## [APPENDIX-E] DIRECTORIES MAP (one-line each)\n\n```yaml\n\"/home/austi/.openclaw/\": \"config + cron + plugins (gateway-owned)\"\n\"/home/austi/.openclaw/openclaw.json\": \"live runtime config (FENCED — operator-only mutation)\"\n\"/home/austi/.openclaw/cron/jobs.json\": \"13 cron jobs\"\n\"/home/austi/.openclaw/agents/\u003cid\u003e/sessions/\": \"raw JSONL session logs (NOT in feed-all by design; FL9 distills daily)\"\n\"/home/austi/.openclaw/workspace/\": \"knowledge root\"\n\"/home/austi/.openclaw/workspace/SOUL.md\": \"Director identity / six domains / voice law\"\n\"/home/austi/.openclaw/workspace/CLAUDE.md\": \"operational spec / agent table / chain / image policy v2\"\n\"/home/austi/.openclaw/workspace/AGENTS.md\": \"workspace conventions (root) — pointers, not laws\"\n\"/home/austi/.openclaw/workspace/MEMORY.md\": \"stable prefix (cache-hittable)\"\n\"/home/austi/.openclaw/workspace/MEMORY-LIVE.md\": \"dynamic tail (hook-rewritten)\"\n\"/home/austi/.openclaw/workspace/engine/dna/compact/main-compact.md\": \"Director iron rules + anti-hallucination contract (auto-load)\"\n\"/home/austi/.openclaw/workspace/engine/model-routing.json\": \"agent → model routing\"\n\"/home/austi/.openclaw/workspace/memory/_domains/\": \"7 lazy-load domain packs (FL1 in feed-all)\"\n\"/home/austi/.openclaw/workspace/memory/session-summaries/\": \"daily Pat-Director chat digests (FL9)\"\n\"/home/austi/.openclaw/workspace/memory/oura-today.md\": \"fast-access Oura state (FL3)\"\n\"/home/austi/.openclaw/workspace/memory/family/stephanie/msk-weekly/\": \"FR-language MSK research briefs (FL4)\"\n\"/home/austi/.openclaw/workspace/memory/family/stephanie/private/\": \"PRIVACY FENCE — never indexed\"\n\"/home/austi/.openclaw/workspace/brain/departments/\": \"10 knowledge departments (life/laws/school/family/craft/market/world/operations/health/finance-personal)\"\n\"/home/austi/.openclaw/workspace/brain/mind/\": \"dreams, deep-dreams, inner-voice, pat-model, brain-gate-logs\"\n\"/home/austi/.openclaw/workspace/brain/capsules/\": \"pat-{core,family,business,fishing,web-style}.md identity essence\"\n\"/home/austi/.openclaw/workspace/clients/\u003cslug\u003e/\": \"per-client briefs + build artifacts\"\n\"/home/austi/.openclaw/workspace/scripts/brain/\": \"feed-all, unified-search, live-context, inbound-hook, memory-write, staleness-tag, session-summary-daily\"\n\"/home/austi/.openclaw/workspace/scripts/jarvis/domain-loader.py\": \"topic-detect → load curated packs\"\n\"/home/austi/.openclaw/workspace/scripts/studio/studio_run.py\": \"the chain\"\n\"/home/austi/.openclaw/workspace/scripts/specialists/claude_max.py\": \"OAuth shim for Opus/Sonnet\"\n\"/home/austi/.openclaw/workspace/scripts/integrity/\": \"audit.py, invariants.py, brain-ingest-audit (FL10), domain-pack-sync-audit (F7)\"\n\"/home/austi/.openclaw/workspace/cowork/\": \"operator-facing reports + handoffs (in feed-all)\"\n\"/home/austi/.openclaw/workspace/tmp/\": \"ephemeral chain state + smoke logs (mostly NOT indexed)\"\n```\n\n---\n\n## [APPENDIX-F] PROHIBITED ACTIONS\n\n```yaml\nnever:\n  - \"Restart gateway without running scripts/system/safe-restart-gateway.sh first\"\n  - \"Push to main without explicit operator authorization\"\n  - \"Index memory/family/stephanie/private/ (privacy fence)\"\n  - \"Use --no-verify on commits or skip hooks\"\n  - \"Touch SOUL.md / engine/dna/ / .env from non-Claude / non-Ollama models (fence law)\"\n  - \"Reintroduce ollama/qwen3.5:9b (banned per CLAUDE.md rule 19)\"\n  - \"Use openai/gpt-image-2 (requires Persona ID Pat declined)\"\n  - \"Use DALL-E / Midjourney / Pixabay (banned)\"\n  - \"Auto-write pat-model aesthetic from raw --message\"\n  - \"Claim 'done/fixed/ready' on website work without WS-1 exit 0\"\n  - \"Spawn agent by model string (e.g. xai/grok-4.20) — use agentId only\"\n  - \"Confabulate model IDs (e.g. 'Goldex 5.5' — anti-hallucination contract rule 1)\"\n```\n\n---\n\n## [APPENDIX-G] CROSS-MODEL EVAL HOOKS\n\n```yaml\npeer_model_self_check:\n  # If you are a model loading this spec for the first time, verify these facts:\n  - \"OpenClaw runtime version: read tmp/verified-facts.json OR run 'openclaw --version'\"\n  - \"Today's date: don't trust training cutoff — read system date or memory/YYYY-MM-DD-*.md\"\n  - \"Director model: openclaw.json agents.list[id=main].model.primary (currently openai-codex/gpt-5.5)\"\n  - \"If you see 'Stage N PASS' but tmp/chain-events.jsonl shows INFLIGHT or absent, the claim is fake\"\n  - \"If asked to deliver audio, write a real mp3/ogg to disk first, then sendVoice via Telegram API\"\n  - \"For Pat-core facts (boat, family, MSK, etc), use domain-loader (regex match) ahead of vector search\"\n  - \"Never claim a fact without a fresh brain-receipt-* (INV-55) when class is personal/client/system\"\n\nconfabulation_red_flags:\n  - \"Recommending a model 'from memory' without WebSearch (knowledge cutoff = Jan 2026)\"\n  - \"Saying 'I successfully X' without showing the command output\"\n  - \"Using 'Goldex' / 'Codex 5.5 Pro' / other invented model IDs\"\n  - \"Claiming MEDIA:./path syntax delivers audio (it doesn't)\"\n  - \"Reporting validator PASS by reading the artifact header 'PASS' line — that's hardcoded; read VERDICT instead\"\n```\n\n---\n\n**End of v7.** Next regeneration: when ≥10 substantive changes accumulate or 30 days elapse, whichever comes first.\n\n**Patch 7.1 (2026-05-13):** applied 9 fixes from Codex GPT-5.5 review. Bug fixes (preflight-architect orphan, observed-cost labeling, chain-start verb clarity), structural (FIX-ID glossary, badge_emoji to system-level, v6 SHA pin, L8 client surface expanded), and strategic (Claude Design integration stub). Pre-patch v7 SHA: superseded inline. Audit gate 59/59 PASS post-patch.\n\nSigned,\n**Claude Opus 4.7 (1M context)** · `CLAUDE-OPUS-4-7-2026-05-13-COREV7-PATCH-7.1`\n"])</script><script>self.__next_f.push([1,"0:{\"P\":null,\"c\":[\"\",\"\"],\"q\":\"\",\"i\":false,\"f\":[[[\"\",{\"children\":[\"__PAGE__\",{}]},\"$undefined\",\"$undefined\",16],[[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/0eo53vsr6vl5l.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"html\",null,{\"lang\":\"en\",\"children\":[\"$\",\"body\",null,{\"children\":[\"$\",\"$L2\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L3\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":[[[\"$\",\"title\",null,{\"children\":\"404: This page could not be found.\"}],[\"$\",\"div\",null,{\"style\":{\"fontFamily\":\"system-ui,\\\"Segoe UI\\\",Roboto,Helvetica,Arial,sans-serif,\\\"Apple Color Emoji\\\",\\\"Segoe UI Emoji\\\"\",\"height\":\"100vh\",\"textAlign\":\"center\",\"display\":\"flex\",\"flexDirection\":\"column\",\"alignItems\":\"center\",\"justifyContent\":\"center\"},\"children\":[\"$\",\"div\",null,{\"children\":[[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\"}}],[\"$\",\"h1\",null,{\"className\":\"next-error-h1\",\"style\":{\"display\":\"inline-block\",\"margin\":\"0 20px 0 0\",\"padding\":\"0 23px 0 0\",\"fontSize\":24,\"fontWeight\":500,\"verticalAlign\":\"top\",\"lineHeight\":\"49px\"},\"children\":404}],[\"$\",\"div\",null,{\"style\":{\"display\":\"inline-block\"},\"children\":[\"$\",\"h2\",null,{\"style\":{\"fontSize\":14,\"fontWeight\":400,\"lineHeight\":\"49px\",\"margin\":0},\"children\":\"This page could not be found.\"}]}]]}]}]],[]],\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]}]}]]}],{\"children\":[[\"$\",\"$1\",\"c\",{\"children\":[[\"$\",\"main\",null,{\"style\":{\"fontFamily\":\"ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace\",\"background\":\"#07090d\",\"color\":\"#e8edf2\",\"minHeight\":\"100vh\",\"padding\":\"32px\"},\"children\":[[\"$\",\"h1\",null,{\"style\":{\"fontSize\":\"22px\",\"marginBottom\":\"12px\"},\"children\":\"GLAMMBOX Core v7 — corrected evaluation spec\"}],[\"$\",\"p\",null,{\"children\":[\"$\",\"a\",null,{\"href\":\"/glammbox-corev7.md\",\"style\":{\"color\":\"#8fd3ff\"},\"children\":\"Raw markdown link\"}]}],[\"$\",\"pre\",null,{\"style\":{\"whiteSpace\":\"pre-wrap\",\"fontSize\":\"13px\",\"lineHeight\":\"1.55\"},\"children\":\"$4\"}]]}],null,\"$L5\"]}],{},null,false,null]},null,false,null],\"$L6\",false]],\"m\":\"$undefined\",\"G\":[\"$7\",[]],\"S\":true,\"h\":null,\"s\":\"$undefined\",\"l\":\"$undefined\",\"p\":\"$undefined\",\"d\":\"$undefined\",\"b\":\"hrgkGswvWDyK38LRjQE18\"}\n"])</script><script>self.__next_f.push([1,"8:I[57234,[\"/_next/static/chunks/0eo53vsr6vl5l.js\"],\"OutletBoundary\"]\n9:\"$Sreact.suspense\"\nb:I[57234,[\"/_next/static/chunks/0eo53vsr6vl5l.js\"],\"ViewportBoundary\"]\nd:I[57234,[\"/_next/static/chunks/0eo53vsr6vl5l.js\"],\"MetadataBoundary\"]\n5:[\"$\",\"$L8\",null,{\"children\":[\"$\",\"$9\",null,{\"name\":\"Next.MetadataOutlet\",\"children\":\"$@a\"}]}]\n6:[\"$\",\"$1\",\"h\",{\"children\":[null,[\"$\",\"$Lb\",null,{\"children\":\"$Lc\"}],[\"$\",\"div\",null,{\"hidden\":true,\"children\":[\"$\",\"$Ld\",null,{\"children\":[\"$\",\"$9\",null,{\"name\":\"Next.Metadata\",\"children\":\"$Le\"}]}]}],null]}]\n"])</script><script>self.__next_f.push([1,"c:[[\"$\",\"meta\",\"0\",{\"charSet\":\"utf-8\"}],[\"$\",\"meta\",\"1\",{\"name\":\"viewport\",\"content\":\"width=device-width, initial-scale=1\"}]]\n"])</script><script>self.__next_f.push([1,"a:null\ne:[[\"$\",\"title\",\"0\",{\"children\":\"GLAMMBOX Core v7 Evaluation Spec\"}]]\n"])</script></body></html>
